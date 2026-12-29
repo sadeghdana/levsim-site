@@ -86,7 +86,7 @@
           return v.n + '-pole filter, ' + (26 * v.b).toFixed(0) + ' MHz wide';
         } }),
       M('Phase shifter', [['u', 'Bias (liquid-crystal tuning)', 0, 1, 0.05, 0.6, ''], ['l', 'Line length', 5, 40, 1, 20, 'mm'], ['f', 'Frequency', 26, 40, 1, 30, 'GHz']],
-        'Δφ = 360° · f · L · (√ε(V) − √ε(0)) / c,   ε: 2.5 → 3.3', 'Phase shifters for Ka-band arrays (liquid crystal and BST). A bias voltage changes the permittivity, so the wave arrives later.', {
+        'Δφ = 360° · f · L · (√ε(V) − √ε(0)) / c,   ε: 2.5 → 3.3', 'Phase shifters steer phased arrays. A bias voltage changes the permittivity, so the wave arrives later.', {
         draw: function () {
           var e = 2.5 + 0.8 * v.u, dphi = TAU * v.f * 1e9 * v.l * 1e-3 * (Math.sqrt(e) - Math.sqrt(2.5)) / 3e8, x0 = 260, x1 = 620, k = TAU / 110;
           g.fillStyle = 'rgba(123,217,154,' + (0.08 + 0.3 * v.u) + ')'; g.fillRect(x0, 40, x1 - x0, 280); text('tunable section', x0 + 120, 34, G);

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A0 · Inside a pair of AR glasses</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script src="../assets/vendor/three-0.149.min.js"></script>
+<script src="../assets/glasses-flat.js"></script>
+<script src="../assets/glasses3d.js"></script>
+</head>
+<body data-chapter="A0">
+<main>
+<div class="plain"><b class="h">In plain words</b>
+<p>You ask, quietly, "where is the station?" A small green arrow appears on the street ahead, and you keep walking.</p>
+<p>That arrow was made by a projector the size of a pea near your temple. A plate of glass carried its light to your eye. This chapter opens the glasses.</p>
+</div>
+
+<div class="story"><b class="h">The story behind it</b>
+<p>In 1968 Ivan Sutherland described a display worn on the head that drew simple line figures into the real room [1]. What was missing for decades was a way to make it small, and a good reason to wear it all day.</p>
+<p>AI brings that reason closer. An assistant that sees what you see is useful in short moments, and needs only a few words in the right place.</p>
+</div>
+
+<div class="bg">
+  <dl>
+    <dt>Nothing yet</dt><dd>This is the first chapter. You only need to know that a lens can bend light.</dd>
+    <dt>Dioptre (D)</dt><dd>The strength of a lens: one divided by its focal length in metres. Glasses for short sight have negative values.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 190" role="img" aria-label="A loop of four steps: sense, understand, show, act. The course is about the third step, show.">
+  <rect class="box" x="20" y="50" width="140" height="70" rx="10"/><rect class="box" x="200" y="50" width="140" height="70" rx="10"/><rect class="box-opt" x="380" y="50" width="140" height="70" rx="10"/><rect class="box" x="560" y="50" width="140" height="70" rx="10"/>
+  <text x="90" y="80" class="mid t">Sense</text><text x="90" y="104" class="mid s">camera, microphone</text>
+  <text x="270" y="80" class="mid t">Understand</text><text x="270" y="104" class="mid s">AI model</text>
+  <text x="450" y="80" class="mid t">Show</text><text x="450" y="104" class="mid s">display optics</text>
+  <text x="630" y="80" class="mid t">Act</text><text x="630" y="104" class="mid s">you</text>
+  <line x1="162" y1="85" x2="194" y2="85" marker-end="url(#arr)"/><line x1="342" y1="85" x2="374" y2="85" marker-end="url(#arr)"/><line x1="522" y1="85" x2="554" y2="85" marker-end="url(#arr)"/>
+  <path d="M630 122 V160 H90 V126" marker-end="url(#arr)"/>
+</svg>
+<figcaption><b>Drawn:</b> how AI glasses work, as a loop. This course is about the red box: showing an image while you still see the world.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Start from the person</b>What must be shown decides the field of view (how wide the image looks), the colours and the brightness.</li>
+  <li><b>Three optical parts</b>A light engine makes the image, a combiner brings it to the eye, and lenses put it in focus.</li>
+  <li><b>Everything is a trade</b>Weight, power, image size and clear glass all pull against each other.</li>
+</ul>
+</div>
+
+<section class="sec" id="why">
+<h2>Why so many people are working on this</h2>
+<p class="lead">When would you want a small piece of information in front of your eyes, and no phone in your hand?</p>
+<div class="tryit"><b class="h">Try it</b>
+<ol><li>Choose a situation and look at it <b>without</b> the glasses.</li>
+<li>Switch them on. <b>Guess:</b> how large must the image be?</li>
+<li>Show the size of the image.</li></ol></div>
+<div class="demo" id="demo-uses"></div>
+<script>
+(function () {
+  var G = '#23e06a';
+  function t(x, y, s, a, o) { return '<text x="' + x + '" y="' + y + '" style="font:600 ' + a + 'px Helvetica,Arial,sans-serif;fill:' + (o || G) + ';stroke:none"' + ' text-anchor="middle">' + s + '</text>'; }
+  var sky = '<rect width="800" height="450" fill="#a9c7dc"/>';
+  var U = {
+    talk: { n: 'Live translation', d: 'Someone speaks another language, and the words appear in yours, below the face. You keep eye contact.', need: 'wide and low, about 15° × 4°; one colour can be enough', q: 'sharp text, for a long time', box: [250, 330, 300, 80],
+      bg: '<rect width="800" height="450" fill="#d9c8b0"/><rect x="0" y="0" width="800" height="250" fill="#c7b195"/><rect x="60" y="40" width="150" height="170" rx="6" fill="#e9f0f3"/><rect x="600" y="60" width="130" height="150" rx="6" fill="#8fa88d"/><path d="M250 450 C255 335 330 310 400 310 S545 335 550 450Z" fill="#35577a"/><path d="M365 285 h70 v40 q-35 26 -70 0z" fill="#c98f6d"/><ellipse cx="400" cy="205" rx="72" ry="92" fill="#dba583"/><path d="M324 205 C310 90 370 88 400 90 S492 92 476 205 C470 150 440 140 400 142 S330 150 324 205Z" fill="#3a2a22"/><ellipse cx="373" cy="205" rx="8" ry="6" fill="#2b2320"/><ellipse cx="427" cy="205" rx="8" ry="6" fill="#2b2320"/><path d="M372 250 q28 22 56 0 q-28 10 -56 0z" fill="#9b4b43"/><path d="M398 210 q-8 24 4 26" fill="none" stroke="#b97f60" stroke-width="4"/>' + t(620, 130, '', 10) + '<path d="M560 105 h180 a16 16 0 0 1 16 16 v44 a16 16 0 0 1 -16 16 h-160 l-46 22 l16 -34 v-48 a16 16 0 0 1 10 -16z" fill="#fff"/>' + t(652, 151, '¿Dónde está la estación?', 14, '#333'),
+      ar: t(400, 366, 'Where is the station?', 26) + t(400, 396, 'Spanish → English', 16) },
+    walk: { n: 'Navigation', d: 'An arrow shows where you must turn. Your eyes stay on the traffic.', need: 'about 26° wide; one colour can be enough', q: 'bright enough for a sunny street', box: [180, 130, 440, 240],
+      bg: sky + '<path d="M0 0 H210 V290 L0 370Z" fill="#b98f73"/><path d="M800 0 H590 V290 L800 370Z" fill="#8d9aa8"/><g fill="#f0e6d8"><path d="M30 60 h50 v70 h-50zM120 70 h42 v62 h-42zM30 180 h50 v72 h-50zM120 176 h42 v62 h-42z"/><path d="M630 70 h42 v62 h-42zM715 60 h50 v70 h-50zM630 176 h42 v62 h-42zM715 180 h50 v72 h-50z"/></g><path d="M210 290 H590 L800 370 V450 H0 V370Z" fill="#b9b5ac"/><path d="M330 290 H470 L690 450 H110Z" fill="#5c6067"/><path d="M395 300 h10 l5 30 h-20zM386 350 h28 l9 45 h-46z" fill="#ecebe3"/><rect x="258" y="205" width="12" height="105" fill="#444"/><circle cx="264" cy="200" r="16" fill="#e2b13c"/>',
+      ar: '<path d="M370 370 L385 300 Q388 270 430 268 L520 262 L516 236 L590 278 L528 318 L524 292 L440 298 Q425 300 422 315 L432 370Z" fill="' + G + '"/>' + t(505, 205, 'Station  200 m', 26) },
+    parcel: { n: 'Delivery and warehouse', d: 'The right parcel lights up. The worker does not hold a phone or a scanner, so both hands carry the load.', need: 'about 25° wide; one colour can be enough', q: 'light and comfortable for a whole shift', box: [200, 110, 420, 275],
+      bg: '<rect width="800" height="450" fill="#70767c"/><rect x="60" y="40" width="680" height="360" fill="#4c5157"/><g fill="#c79a63" stroke="#8d6a40" stroke-width="3"><rect x="90" y="75" width="150" height="110"/><rect x="255" y="95" width="120" height="90"/><rect x="395" y="70" width="160" height="115"/><rect x="575" y="100" width="130" height="85"/><rect x="90" y="245" width="130" height="120"/><rect x="240" y="225" width="175" height="140"/><rect x="435" y="255" width="120" height="110"/><rect x="575" y="235" width="130" height="130"/></g><rect x="60" y="188" width="680" height="14" fill="#a5abb1"/><rect x="60" y="368" width="680" height="14" fill="#a5abb1"/><g fill="#f5f2ea"><rect x="275" y="290" width="70" height="40"/><rect x="410" y="78" width="60" height="30"/><rect x="110" y="135" width="60" height="30"/><rect x="600" y="300" width="60" height="36"/></g>',
+      ar: '<rect x="232" y="217" width="191" height="156" fill="none" stroke="' + G + '" stroke-width="6"/><path d="M372 247 l14 16 l26 -32" fill="none" stroke="' + G + '" stroke-width="8"/>' + t(500, 150, 'Parcel 3 of 12', 26) + t(500, 180, 'Oak Street 14, back door', 18) },
+    fix: { n: 'Remote assistance', d: 'An expert far away sees through your camera and points at the right bolt. You keep both hands on the machine.', need: 'about 26° wide; colour helps', q: 'the marker must stay locked to the machine', box: [180, 90, 440, 270],
+      bg: '<rect width="800" height="450" fill="#56636e"/><rect x="120" y="60" width="560" height="340" rx="22" fill="#8c9aa5"/><circle cx="310" cy="230" r="120" fill="#6d7b86"/><circle cx="310" cy="230" r="82" fill="#a9b5be"/><circle cx="310" cy="230" r="30" fill="#525d66"/><g fill="#3e474e"><circle cx="310" cy="130" r="13"/><circle cx="397" cy="180" r="13"/><circle cx="397" cy="280" r="13"/><circle cx="310" cy="330" r="13"/><circle cx="223" cy="280" r="13"/><circle cx="223" cy="180" r="13"/></g><rect x="480" y="110" width="160" height="90" rx="8" fill="#26302f"/><path d="M500 175 l25 -30 l25 18 l30 -40 l40 25" fill="none" stroke="#d9a441" stroke-width="5"/><g fill="#c2483f"><circle cx="505" cy="250" r="16"/></g><g fill="#5c8f56"><circle cx="560" cy="250" r="16"/><circle cx="615" cy="250" r="16"/></g><path d="M0 450 C90 330 200 350 260 392 L300 450Z" fill="#dba583"/><path d="M800 450 C720 350 620 350 560 395 L510 450Z" fill="#dba583"/>',
+      ar: '<circle cx="397" cy="180" r="30" fill="none" stroke="' + G + '" stroke-width="6"/><path d="M520 320 L430 205" stroke="' + G + '" stroke-width="5" fill="none"/>' + t(500, 345, 'Loosen this one first', 22) }
+  };
+  Course.demo('#demo-uses', {
+    title: 'What the glasses could show you', layout: 'top',
+    controls: [{ key: 'u', type: 'select', label: 'Situation', options: Object.keys(U).map(function (k) { return [k, U[k].n]; }), value: 'talk' }, { key: 'on', type: 'toggle', label: 'Glasses on', value: true }, { key: 'b', type: 'toggle', label: 'Show the size of the image', value: false }],
+    render: function (v, ui) { var u = U[v.u], b = u.box; ui.slot(0).innerHTML = '<svg viewBox="0 0 800 450" role="img" aria-label="' + u.n + (v.on ? ', with the virtual image' : ', without glasses') + '" style="width:100%;height:auto;display:block;border-radius:8px">' + u.bg + (v.on ? '<g style="mix-blend-mode:screen">' + u.ar + '</g>' : '') + (v.b ? '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" style="fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:9 6"/>' : '') + '</svg>'; ui.readout([['image needed', u.need], ['hardest part', u.q]]); ui.note('<b>' + u.n + '.</b> ' + u.d + ' <i>Drawn scenes. The sizes are estimates made for this course.</i>'); }
+  });
+})();
+</script>
+<p><b>What you see.</b> A few words or one arrow are enough. The image covers only a part of the view, and the rest stays the real world.</p>
+<p>That is the main idea. A phone or a headset shows you an image. With AR glasses you look through clear glass, and they add a little light on top. <a data-ch-link="A1"></a> compares the two.</p>
+<h3>Is this real, or science fiction?</h3>
+<p>Some of it is real today. Amazon has developed glasses for its delivery drivers [3]. Live-caption glasses for people who are deaf or hard of hearing are on sale [4]. But most people do not wear AR glasses yet.</p>
+<p>The glasses must be as light as normal glasses, bright enough for the sun, clear to look through and cheap, all at once. Most of these trade-offs come from physics, and they are what this course is about.</p>
+<details class="more extra"><summary>More: who uses them, and how much money is spent</summary>
+<p>The glasses for Amazon's drivers show navigation and package details in the driver's view, hands-free [3]. Boeing has reported about 25 % less time for wiring work when the instructions appear in the worker's glasses [5]. That number comes from the company and not from an independent study.</p>
+<p>In 2025 alone, Reality Labs, the part of Meta that builds AR and VR, spent <b>19.2 billion dollars more than it earned</b> [6]. Magic Leap, a company that worked on AR glasses from the start, had raised more than <b>4 billion dollars</b> by the end of 2022, loans included [7].</p>
+</details>
+</section>
+
+<section class="sec" id="open">
+<h2>Open the glasses</h2>
+<p class="lead">Where is the projector, and how does its light reach the eye with nothing standing in your view?</p>
+<div class="tryit"><b class="h">Try it</b>
+<ol><li><b>Guess first</b>, then click the glasses to take them apart. Drag to turn them.</li>
+<li>Follow the red line from the projector to the eye.</li>
+<li>Click a part to see what it does. Click again to reach one behind it.</li></ol></div>
+<div class="demo" id="demo-glasses"></div>
+<script>
+(function () {
+  var host = document.getElementById('demo-glasses'), P = window.GLASSES_PARTS, bound = false, run = 0;
+  function input(i) { return host.querySelectorAll('.demo-ctl input[type=range]')[i]; }
+  function put(n, v) { n.value = v; n.dispatchEvent(new Event('input')); }
+  function choose(k) { var s = host.querySelector('.demo-ctl select'); s.value = k || ''; s.dispatchEvent(new Event('change')); }
+  function chosen() { return host.querySelector('.demo-ctl select').value; }
+  function move(to) {
+    var a = +input(2).value, me = ++run, t0 = null; if (!to) choose('');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { put(input(2), to); return; }
+    requestAnimationFrame(function step(t) { if (me !== run) return; if (t0 === null) t0 = t; var u = Math.min(1, (t - t0) / 900), s = u * u * (3 - 2 * u); put(input(2), Math.round(a + (to - a) * s)); if (u < 1) requestAnimationFrame(step); });
+  }
+  function link(id) {
+    if (id.charAt(0) === '#') return '<a class="pc-link" href="' + id + '">Further down on this page</a>';
+    var c = Course.chapter(id); if (!c) return '';
+    return Course.isReady(id) ? '<a class="pc-link" href="' + Course.chUrl(c) + '">' + id + ' ' + c.title + '</a>' : '<span class="pc-link planned">' + id + ' ' + c.title + ' (planned)</span>';
+  }
+  function bind(slot) {
+    if (bound) return; bound = true; var d = null;
+    slot.addEventListener('pointerdown', function (e) { if (e.target.closest('.gl-card')) return; d = { x: e.clientX, y: e.clientY, t: +input(0).value, l: +input(1).value, far: 0, part: window.pickGlasses(e, chosen()) }; });
+    slot.addEventListener('pointermove', function (e) { if (d || e.target.closest('.gl-card')) return; var k = window.pickGlasses(e), tag = slot.querySelector('.gl-tag'), cv = slot.querySelector('canvas'); if (cv) cv.style.cursor = k ? 'pointer' : 'grab'; if (tag && !chosen()) tag.textContent = !k ? '' : +input(2).value < 25 ? 'Click to take apart' : P[k][0]; });
+    window.addEventListener('pointermove', function (e) { if (!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; d.far = Math.max(d.far, Math.abs(dx) + Math.abs(dy)); if (d.far < 4) return; var t = d.t + dx * 0.5; t = ((t + 180) % 360 + 360) % 360 - 180; put(input(0), t); put(input(1), d.l + dy * 0.3); });
+    window.addEventListener('pointerup', function () { if (d && d.far < 4) { if (d.part && +input(2).value < 25) move(100); else choose(d.part); } d = null; });
+    window.addEventListener('pointercancel', function () { d = null; });
+    slot.addEventListener('click', function (e) { var b = e.target.closest('[data-do]'); if (b) move(b.getAttribute('data-do') === 'open' ? 100 : 0); });
+  }
+  Course.demo('#demo-glasses', {
+    title: 'Take the glasses apart', layout: 'top',
+    controls: [
+      { key: 'part', type: 'select', label: 'Part', options: [['', 'all parts']].concat(Object.keys(P).map(function (k) { return [k, P[k][0]]; })), value: '' },
+      { key: 'turn', label: 'Turn', min: -180, max: 180, step: 1, value: -142, unit: '°', fmt: function (v) { return v.toFixed(0).replace('-', '−'); } },
+      { key: 'tilt', label: 'Tilt', min: -10, max: 80, step: 1, value: 18, unit: '°', fmt: function (v) { return v.toFixed(0).replace('-', '−'); } },
+      { key: 'open', label: 'Pull apart', min: 0, max: 100, step: 1, value: 0, unit: '%', fmt: function (v) { return v.toFixed(0); } },
+      { key: 'light', type: 'toggle', label: 'Show the light', value: true }
+    ],
+    render: function (v, ui) {
+      var slot = ui.slot(0), p = P[v.part], card, html; bind(slot); drawGlasses(slot, { turn: v.turn, tilt: v.tilt, open: v.open / 100, part: v.part, light: v.light });
+      card = slot.querySelector('.gl-card'); if (!card) { card = document.createElement('div'); card.className = 'gl-card'; card.setAttribute('aria-live', 'polite'); slot.appendChild(card); }
+      html = '<button type="button" data-do="' + (v.open < 25 ? 'open">Take apart' : 'close">Put together') + '</button>' + (p ? '<div><b>' + p[0] + '</b><p>' + p[1] + '</p><div class="pc-links">' + p[2].map(link).join('') + '</div></div>' : '<div><p>' + (v.open < 25 ? 'Click the glasses to take them apart.' : 'Now click any part.') + '</p></div>');
+      if (card.__h !== html) { card.innerHTML = html; card.__h = html; }
+    }
+  });
+})();
+</script>
+<p><b>What you see.</b> The projector sits at the side. Its light travels inside a thin plate, the <b>waveguide</b>. Patterns of very fine lines, called <b>gratings</b>, lead the light in, copy it many times and send it out in front of the eye.</p>
+<p>This is a teaching model, not a real product. The optics are shown for one eye only, and real gratings are almost invisible.</p>
+</section>
+
+<section class="sec" id="need">
+<h2>What should the glasses show?</h2>
+<p class="lead">How large must the image be for a line of text, for an arrow, or for a virtual dinosaur in your room?</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Two images at the same scale. Captions: 15 degrees wide and 4 degrees high. Navigation: 26 degrees wide and 15 degrees high.">
+  <rect class="box" x="60" y="112" width="180" height="48"/><rect class="box" x="344" y="46" width="312" height="180"/>
+  <g style="stroke:none"><text x="150" y="126" text-anchor="middle" style="font:600 11px Helvetica,Arial,sans-serif;fill:var(--s3)">Where is the station?</text><text x="150" y="140" text-anchor="middle" style="font:600 11px Helvetica,Arial,sans-serif;fill:var(--s3)">I must catch the train</text><text x="150" y="154" text-anchor="middle" style="font:600 11px Helvetica,Arial,sans-serif;fill:var(--s3)">at ten past nine.</text>
+  <path d="M440 190 V128 H524 V108 L564 140 L524 172 V152 H464 V190Z" style="fill:var(--s3);stroke:none"/><text x="500" y="84" text-anchor="middle" style="font:600 20px Helvetica,Arial,sans-serif;fill:var(--s3)">Station 200 m</text></g>
+  <text x="150" y="98" class="mid t">Captions</text><text x="150" y="182" class="mid s">15° wide, 4° high</text>
+  <text x="500" y="22" class="mid t">Navigation</text><text x="500" y="260" class="mid s">26° wide, 15° high</text>
+</svg>
+<figcaption><b>Drawn to one scale:</b> captions need a wide and low image, not a large one. The sizes are estimates.</figcaption>
+</figure>
+<p>Sizes are angles, as the eye sees them. The use decides the image, and the image decides the optics. So this question comes before any optics.</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Use</th><th>Image</th><th>Colour</th><th>Eyes</th><th>Hardest part</th></tr></thead><tbody>
+<tr><td>Voice only</td><td>none</td><td>none</td><td>none</td><td>some answers are better seen than heard</td></tr>
+<tr><td>Short messages</td><td>small</td><td>one can be enough</td><td>one or both</td><td>brightness outdoors at very low power</td></tr>
+<tr><td>Live captions, translation</td><td>medium width, low height</td><td>one can be enough</td><td>better both</td><td>sharp text, comfortable for a long time</td></tr>
+<tr><td>Objects placed in the room</td><td>large</td><td>full colour</td><td>both</td><td>field of view, colour, depth, following the head</td></tr>
+</tbody></table></div>
+<details class="more extra"><summary>More: how wide a line of text is</summary>
+<p>The smallest letters a normal eye can read are about 1/12 of a degree high (<a data-ch-link="A2"></a>). For easy reading we take letters several times larger, about 0.5° wide. This is an estimate, not a law.</p>
+<p>A line of 30 letters is then $30 \times 0.5° = $ <b>15°</b> wide, and three lines with space between them are about 3° high. An image 4° high leaves a small margin. A full page would need far more.</p>
+</details>
+</section>
+
+<section class="sec" id="chain">
+<h2>Follow the light through three parts</h2>
+<p class="lead">Which three functions must every AR display have?</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 240" role="img" aria-label="Three drawings. One: a lens turns two points of a display into two parallel beams with different directions. Two: a plate brings light from a projector at the side to the eye, while light of the world passes straight through. Three: a lens spreads the light, so that the arrow seems to stand nearer.">
+  <path d="M130 90Q144 130 130 170Q116 130 130 90Z" style="fill:var(--m-glass);stroke:var(--ink-3)"/><rect x="16" y="94" width="8" height="72" class="box"/><line x1="26" y1="106.0" x2="130" y2="108.0" style="stroke:var(--s1);stroke-width:2"/><line x1="130" y1="108.0" x2="208" y2="126.0" style="stroke:var(--s1);stroke-width:2"/><line x1="26" y1="106.0" x2="130" y2="130.0" style="stroke:var(--s1);stroke-width:2"/><line x1="130" y1="130.0" x2="208" y2="148.0" style="stroke:var(--s1);stroke-width:2"/><line x1="26" y1="106.0" x2="130" y2="152.0" style="stroke:var(--s1);stroke-width:2"/><line x1="130" y1="152.0" x2="208" y2="170.0" style="stroke:var(--s1);stroke-width:2"/><circle cx="25" cy="106" r="5" style="fill:var(--s1);stroke:none"/><line x1="26" y1="154.0" x2="130" y2="108.0" style="stroke:var(--s3);stroke-width:2"/><line x1="130" y1="108.0" x2="208" y2="90.0" style="stroke:var(--s3);stroke-width:2"/><line x1="26" y1="154.0" x2="130" y2="130.0" style="stroke:var(--s3);stroke-width:2"/><line x1="130" y1="130.0" x2="208" y2="112.0" style="stroke:var(--s3);stroke-width:2"/><line x1="26" y1="154.0" x2="130" y2="152.0" style="stroke:var(--s3);stroke-width:2"/><line x1="130" y1="152.0" x2="208" y2="134.0" style="stroke:var(--s3);stroke-width:2"/><circle cx="25" cy="154" r="5" style="fill:var(--s3);stroke:none"/><rect x="346" y="46" width="14" height="158" style="fill:var(--m-glass);stroke:var(--ink-3)"/><line x1="262" y1="118.0" x2="434" y2="118.0" style="stroke:var(--s1);stroke-width:2"/><line x1="262" y1="142.0" x2="434" y2="142.0" style="stroke:var(--s1);stroke-width:2"/><line x1="430" y1="58.0" x2="346" y2="58.0" style="stroke:var(--c-opt);stroke-width:2"/><polyline points="346,58 360,76 346,94 360,112 346,130 360,148 346,166" style="fill:none;stroke:var(--c-opt);stroke-width:2"/><line x1="346" y1="94.0" x2="432" y2="94.0" style="stroke:var(--c-opt);stroke-width:2" marker-end="url(#arr)"/><line x1="346" y1="130.0" x2="426" y2="130.0" style="stroke:var(--c-opt);stroke-width:2" marker-end="url(#arr)"/><line x1="346" y1="166.0" x2="432" y2="166.0" style="stroke:var(--c-opt);stroke-width:2" marker-end="url(#arr)"/><circle cx="456" cy="130" r="24" style="fill:var(--surface);stroke:var(--ink-2)"/><path d="M438 117Q427 130 438 143" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><rect x="430" y="46" width="34" height="24" rx="4" class="box"/><rect x="582" y="90" width="8" height="80" style="fill:var(--m-glass);stroke:var(--ink-3)"/><path d="M610 94V166H625Q613 130 625 94Z" style="fill:var(--m-glass);stroke:var(--ink-3)"/><line x1="516" y1="130.0" x2="616" y2="114.0" style="stroke:var(--s3);stroke-width:1.4;stroke-dasharray:5 4"/><line x1="590" y1="114.0" x2="616" y2="114.0" style="stroke:var(--s3);stroke-width:2"/><line x1="616" y1="114.0" x2="672" y2="105.0" style="stroke:var(--s3);stroke-width:2"/><line x1="516" y1="130.0" x2="616" y2="130.0" style="stroke:var(--s3);stroke-width:1.4;stroke-dasharray:5 4"/><line x1="590" y1="130.0" x2="616" y2="130.0" style="stroke:var(--s3);stroke-width:2"/><line x1="616" y1="130.0" x2="672" y2="130.0" style="stroke:var(--s3);stroke-width:2"/><line x1="516" y1="130.0" x2="616" y2="146.0" style="stroke:var(--s3);stroke-width:1.4;stroke-dasharray:5 4"/><line x1="590" y1="146.0" x2="616" y2="146.0" style="stroke:var(--s3);stroke-width:2"/><line x1="616" y1="146.0" x2="672" y2="155.0" style="stroke:var(--s3);stroke-width:2"/><circle cx="516" cy="130" r="5" style="fill:var(--s3);stroke:none"/><circle cx="692" cy="130" r="24" style="fill:var(--surface);stroke:var(--ink-2)"/><path d="M674 117Q663 130 674 143" style="fill:none;stroke:var(--ink-2);stroke-width:2"/><text x="112" y="22" class="mid t">1. Make the image</text><text x="366" y="22" class="mid t">2. Add it to the world</text><text x="610" y="22" class="mid t">3. Put it in focus</text><text x="22" y="194" class="s">display</text><text x="130" y="194" class="mid s">lens</text><text x="292" y="112" class="mid s">world</text><text x="353" y="224" class="mid s">plate</text><text x="471" y="62" class="s">projector</text><text x="456" y="176" class="mid s">eye</text><text x="586" y="194" class="mid s">plate</text><text x="628" y="194" class="s">lens</text><text x="516" y="156" class="mid s">arrow</text><text x="692" y="176" class="mid s">eye</text>
+</svg>
+<figcaption><b>Drawn, not to scale:</b> the three functions. Dashed lines run back to where the arrow seems to stand.</figcaption>
+</figure>
+<ul>
+<li><b>The light engine makes the image.</b> Its lens turns each point of the image into a parallel beam with its own direction. <b>Position becomes direction</b> (<a data-ch-link="B4" data-hash="#angle"></a>). Displays: <a data-ch-link="B5"></a>.</li>
+<li><b>The combiner adds it to the world.</b> It sends light from the side to the eye, and lets the light of the world pass. It can be a curved half-mirror, a block of glass, or a waveguide. The waveguide is the thinnest, only a millimetre or two. But it loses the most light: of 100 parts from the projector, about one arrives at the eye (<a data-ch-link="C1"></a>).</li>
+<li><b>The lenses put it in focus.</b> The waveguide releases parallel beams, which look as if they come from very far away. The lenses change that.</li>
+</ul>
+</section>
+
+<section class="sec" id="lenses">
+<h2>Why we need correction and push-pull lenses</h2>
+<p class="lead">How can the arrow float two metres away, and stay sharp for someone who needs glasses?</p>
+<p>You are hiking, and you see two things at once. The mountains are the <b>real world</b>: their light comes from kilometres away. The green arrow is the <b>virtual content</b>: the glasses make it, and it should float two metres in front of you. Both must look right in the same eye.</p>
+<div class="tryit"><b class="h">Try it</b>
+<ol><li><b>Guess first:</b> without correction, what blurs for a short-sighted eye: arrow, world, or both?</li>
+<li>Switch the correction lens off, then on again. Lens strength is given in dioptres (D).</li>
+<li>Remove the <i>world-side</i> lens. Watch the mountains in the drawing below the view.</li></ol></div>
+<div class="demo" id="demo-lens"></div>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function dist(V) { return V >= -0.05 ? (V > 0.05 ? 'beyond infinity' : 'infinity') : (-1 / V).toFixed(-1 / V < 10 ? 1 : 0) + ' m'; }
+  /* One ray, 2 mm above the axis, through the real faces of the push-pull pair with the law of refraction (glass 1.5, plate 1.8). Lengths in mm.
+     Returns how strongly the light spreads (minus) or gathers (plus) behind the eye-side lens, in D. from: 'world' or 'plate'. */
+  function trace(from, P, cancel) {
+    var R = P ? 500 / Math.abs(P) : Infinity, y = 2, x = -5, a = 0;
+    var F = [[0, cancel ? R : Infinity, 1, 1.5], [1, Infinity, 1.5, 1], [1.5, Infinity, 1, 1.8], [2, Infinity, 1.8, 1], [2.5, Infinity, 1, 1.5], [3.5, R, 1.5, 1]];
+    if (from === 'plate') { F = F.slice(4); x = 2; }
+    F.forEach(function (q) {
+      var i, X = q[0], t; for (i = 0; i < 8; i++) { t = y + (X - x) * Math.tan(a); X = q[1] === Infinity ? q[0] : q[0] + q[1] - Math.sqrt(q[1] * q[1] - t * t); }
+      y += (X - x) * Math.tan(a); x = X;
+      var nrm = q[1] === Infinity ? 0 : -Math.asin(y / q[1]); a = nrm + Math.asin(q[2] * Math.sin(a - nrm) / q[3]);
+    });
+    return -1000 * Math.tan(a) / y;
+  }
+  /* the pair from the side: 1 m = 180 units along, heights much enlarged; the short way between the lenses is only sketched */
+  function side(P, cancel, Va, Vw) {
+    var B = 'var(--s1)', G = 'var(--s3)', o = '';
+    function T(x, y, s, a, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'start') + '" style="font:16px Helvetica,Arial,sans-serif;fill:' + (c || 'var(--ink)') + ';stroke:none">' + s + '</text>'; }
+    function L(x1, y1, x2, y2, c, d) { return '<line x1="' + x1 + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" style="stroke:' + c + ';stroke-width:' + (d ? 1.5 : 2) + (d ? ';stroke-dasharray:6 5' : '') + '"/>'; }
+    function pw(p) { return (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toFixed(1) + ' D'; }
+    [['w', 74, Vw, B, 'Light from the mountains', 'mountains'], ['a', 206, Va, G, 'Light of the arrow', 'arrow']].forEach(function (q) {
+      var y0 = q[1], V = Math.abs(q[2]) < 0.05 ? 0 : q[2], b = 4 + 6 * Math.abs(P), glass = 'fill:var(--m-glass);stroke:var(--ink-3);stroke-width:1.5', X = V < 0 ? 460 + 180 / V : -999;
+      o += T(10, y0 - 48, q[4], 'start', q[3]);
+      if (cancel) o += '<path d="M384 ' + (y0 - 34) + 'V' + (y0 + 34) + 'H378Q' + (378 - (P ? b * 1.6 : 0)) + ' ' + y0 + ' 378 ' + (y0 - 34) + 'Z" style="' + glass + '"/>' + T(388, y0 - 48, pw(-P), 'end');
+      o += '<rect x="417" y="' + (y0 - 34) + '" width="6" height="68" style="fill:var(--c-opt);stroke:none"/><path d="M456 ' + (y0 - 34) + 'V' + (y0 + 34) + 'H' + (462 + b) + 'Q' + (462 - (P ? b * 0.6 : -b)) + ' ' + y0 + ' ' + (462 + b) + ' ' + (y0 - 34) + 'Z" style="' + glass + '"/>' + T(452, y0 - 48, pw(P));
+      [-18, -9, 0, 9, 18].forEach(function (h) {
+        var y = h; if (q[0] === 'w') { if (cancel) y = h * (1 + P * 0.15); o += L(0, y0 + h, 380, y0 + h, q[3]) + L(380, y0 + h, 460, y0 + y, q[3]); } else o += L(423, y0 + h, 460, y0 + h, q[3]);
+        o += L(460, y0 + y, 584, y0 + y * (1 - V * 124 / 180), q[3]);
+        if (V < 0) { var e = Math.max(0, X); o += L(460, y0 + y, e, y0 + y * (e - X) / (460 - X), q[3], 1); }
+      });
+      o += '<circle cx="606" cy="' + y0 + '" r="24" style="fill:var(--surface);stroke:var(--ink-2);stroke-width:2"/><path d="M588 ' + (y0 - 13) + 'Q577 ' + y0 + ' 588 ' + (y0 + 13) + '" style="fill:none;stroke:var(--ink-2);stroke-width:2"/>';
+      if (X > 0) o += '<circle cx="' + X.toFixed(1) + '" cy="' + y0 + '" r="6" style="fill:' + q[3] + ';stroke:var(--surface);stroke-width:1.5"/>';
+      o += T(X > 0 ? Math.max(10, Math.min(170, X - 60)) : 10, y0 + 46, V < 0 ? q[5] + (q[0] === 'w' ? ' seem ' : ' seems ') + dist(V) + ' away' : q[5] + (q[0] === 'w' ? ' seem' : ' seems') + ' very far away');
+    });
+    return '<svg viewBox="0 0 640 286" role="img" aria-label="The lenses from the side, with the light of the mountains and of the arrow" style="width:100%;height:auto;display:block;margin-top:8px">' + o + T(420, 276, 'plate', 'middle') + T(606, 276, 'eye', 'middle') + '</svg>';
+  }
+  Course.demo('#demo-lens', {
+    title: 'What the wearer sees, and why',
+    controls: [
+      { key: 'rx', label: 'Prescription', min: -6, max: 3, step: 0.25, value: -3, unit: 'D', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(2).replace('-', '−'); } },
+      { key: 'corr', type: 'toggle', label: 'Correction lens', value: true },
+      { key: 'p', label: 'Eye-side extra power', min: -2, max: 0, step: 0.1, value: -0.5, unit: 'D', fmt: function (v) { return v.toFixed(1).replace('-', '−'); } },
+      { key: 'w', type: 'toggle', label: 'World-side lens cancels it', value: true },
+      { key: 'a', label: 'Focusing range of the eye', min: 0, max: 8, step: 0.5, value: 4, unit: 'D', fmt: function (v) { return v.toFixed(1); } }
+    ],
+    render: function (v, ui) {
+      var c = v.corr ? v.rx : 0, Pa = trace('plate', v.p), Pw = trace('world', v.p, v.w), Vv = Pa + c, Vw = Pw + c;
+      function need(V) { return v.rx - V; }                       /* focusing effort the eye must add, D */
+      function blur(V) { var n = need(V), d = n < 0 ? -n : n > v.a ? n - v.a : 0; return 4 * d * 180 / Math.PI * 60 / 1000; }  /* arcmin, 4 mm pupil */
+      var bv = blur(Vv), bw = blur(Vw), h = ui.slot(0); h.innerHTML = '';
+      var px = 640 / (30 * 60), svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 640 340'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Simulated view: mountains and a road with a virtual green arrow'); svg.style.cssText = 'width:100%;height:auto;display:block;border-radius:8px'; h.appendChild(svg);
+      svg.innerHTML = '<defs><clipPath id="lv"><rect width="640" height="340"/></clipPath><filter id="fw" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="' + (bw * px / 4).toFixed(2) + '"/></filter><filter id="fv" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="' + (bv * px / 4).toFixed(2) + '"/></filter></defs>' +
+        '<g clip-path="url(#lv)"><g filter="url(#fw)"><rect x="-20" y="-20" width="680" height="380" fill="#b9d3e6"/><path d="M-20 210 L90 90 L150 150 L250 60 L370 190 L450 120 L560 200 L660 130 L660 230 L-20 230Z" fill="#6f869b"/><path d="M225 87 L250 60 L281 94 L262 88 L250 98 L240 86Z" fill="#f4f7fa"/><rect x="-20" y="215" width="680" height="150" fill="#7c9a72"/><path d="M300 215 L340 215 L470 360 L170 360Z" fill="#5a5d63"/><path d="M319 222 h2 l4 24 h-10z M313 262 h14 l6 34 h-26z" fill="#e8e8e2"/><g fill="#3f5b3b"><path d="M520 250 l24 -70 l24 70z"/><path d="M80 262 l30 -84 l30 84z"/><path d="M455 232 l12 -36 l12 36z"/></g></g>' +
+        '<g filter="url(#fv)" fill="#17e05a"><path d="M250 150 h58 v-22 l44 36 l-44 36 v-22 h-58z"/><g font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="25"><text x="370" y="161">Station</text><text x="370" y="190" font-size="21">200 m</text></g></g></g>';
+      h.insertAdjacentHTML('beforeend', side(v.p, v.w, Pa, Pw));
+      var ev = need(Vv);
+      ui.readout([['arrow appears at', dist(Vv - c)], ['world appears at', dist(Vw - c)], ['focusing effort, arrow', ev < 0 ? 'not possible' : ev.toFixed(1) + ' D'], ['blur of arrow', bv.toFixed(0) + '′'], ['blur of world', bw.toFixed(0) + '′']]);
+      var bad = bv > 2 || bw > 2; ui.badge(bad ? (bv > 2 && bw > 2 ? 'Both blurred' : bv > 2 ? 'Arrow blurred' : 'World blurred') : (!v.w && v.p < 0 ? 'Sharp, but the world looks too near' : 'Both sharp'), bad ? 'bad' : (!v.w && v.p < 0 ? 'warn' : 'good'));
+      ui.note('Dashed lines run back to where the light seems to start. Heights and the gaps between the lenses are much enlarged. The distances come from a ray traced through every glass face of the pair. The correction is a thin lens, not drawn below. 4 mm pupil, no astigmatism. 1′ is one minute of arc, about the finest detail a good eye can see. The drawing shows 30° of the whole view, and the blur is drawn to scale.');
+    }
+  });
+})();
+</script>
+<p><b>What you see.</b> Without correction, arrow and mountains both blur. Without the world-side lens, the mountains seem to stand only 2 m away. This eye can still focus there, so they stay sharp.</p>
+<h3>The correction lens</h3>
+<p>A short-sighted eye bends light too strongly, and a negative lens spreads the light a little first. The arrow needs this help as much as the world. So the correction must sit <b>between the waveguide and the eye</b>.</p>
+<h3>The push-pull pair</h3>
+<p>A weak negative lens on the eye side makes the arrow seem nearer. It would move the mountains too, so an equal and opposite positive lens goes on the world side. The light of the arrow never meets that one.</p>
+<div class="eq key" data-label="Push-pull lenses" data-src="Derived below, for thin lenses close together">
+$$ P_{\text{eye}} = -\frac{1}{d},\quad P_{\text{world}} = +\frac{1}{d},\quad P_{\text{eye}} + P_{\text{world}} = 0 $$
+<div class="where">$d$ distance where the image seems to stand, in metres · $P$ lens power in dioptres (D), or 1/m. For 2 m: −0.5 D and +0.5 D. A prescription is added to the eye-side lens only</div>
+</div>
+<p><b>Where (A0.1) comes from.</b> Follow one ray that passes the lenses at the height $h$ above their middle. At that height a thin lens acts like a small prism, a wedge of glass. "Tilt" is the turn of the ray towards the middle line. Assumed: thin lenses close together, and small angles.</p>
+<figure class="fig">
+<svg viewBox="0 0 640 220" role="img" aria-label="Two rays meet a positive lens at the same height h. One arrives level and leaves downwards, the other arrives climbing and leaves level. Both are turned by the same angle." style="width:100%;height:auto;display:block">
+  <path d="M320 30 Q344 110 320 190 Q296 110 320 30Z" style="fill:var(--m-glass);stroke:var(--ink-3);stroke-width:1.5"/><line x1="20" y1="150" x2="620" y2="150" style="stroke:var(--ink-3);stroke-width:1.2"/><line x1="320" y1="90" x2="320" y2="150" style="stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:3 4"/><text x="352" y="126" text-anchor="middle" style="font:15px Helvetica,Arial,sans-serif;fill:var(--ink);stroke:none">h</text><line x1="40" y1="90" x2="320" y2="90" style="stroke:var(--s1);stroke-width:2.5"/><line x1="320" y1="90" x2="560" y2="150" style="stroke:var(--s1);stroke-width:2.5"/><line x1="320" y1="90" x2="560" y2="30" style="stroke:var(--s3);stroke-width:1.5;stroke-dasharray:6 5"/><line x1="80" y1="150" x2="320" y2="90" style="stroke:var(--s3);stroke-width:2.5"/><line x1="320" y1="90" x2="560" y2="90" style="stroke:var(--s3);stroke-width:2.5"/><path d="M465.5 90 A145.5 145.5 0 0 1 461.2 125.3" style="fill:none;stroke:var(--s1);stroke-width:2"/><path d="M461.2 54.7 A145.5 145.5 0 0 1 465.5 90" style="fill:none;stroke:var(--s3);stroke-width:2"/><text x="476" y="113" text-anchor="start" style="font:15px Helvetica,Arial,sans-serif;fill:var(--s1);stroke:none">tilt</text><text x="476" y="77" text-anchor="start" style="font:15px Helvetica,Arial,sans-serif;fill:var(--s3);stroke:none">tilt</text><text x="150" y="78" text-anchor="middle" style="font:15px Helvetica,Arial,sans-serif;fill:var(--s1);stroke:none">arrives level</text><text x="120" y="176" text-anchor="middle" style="font:15px Helvetica,Arial,sans-serif;fill:var(--s3);stroke:none">arrives climbing</text><text x="560" y="176" text-anchor="middle" style="font:15px Helvetica,Arial,sans-serif;fill:var(--ink);stroke:none">focus</text>
+</svg>
+<figcaption><b>Drawn:</b> two rays at the same height <i>h</i>, with angles much enlarged. Blue arrives level and is turned down to the focus. Green arrives climbing and leaves level. Dashed: where green would go without the lens. Both turn by the same angle.</figcaption>
+</figure>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ n\left(\frac{a}{n}+w\right)-w = a+(n-1)\,w $$</div><div class="dw">A ray arrives at the angle $a$, measured from straight on. Glass with index $n$, about 1.5, divides a small angle by $n$ on the way in, and multiplies it by $n$ on the way out (<a data-ch-link="A3"></a>). The back face is turned by the wedge angle $w$, so we add $w$ before it and take it away after. The extra tilt $(n-1)w$ does not contain $a$: at one height, every ray is tilted by the same amount.</div></div>
+<div class="dl"><div class="dm">$$ \text{tilt} = \frac{h}{f} = h\,P $$</div><div class="dw">So one ray is enough to find the tilt. A positive lens sends a parallel ray through its focus: down by $h$ on the length $f$. And $1/f$ is what we call the power $P$. A negative lens tilts the ray outwards.</div></div>
+<div class="dl"><div class="dm">$$ \text{ray from a point at } d:\ \text{outwards by } \frac{h}{d} $$</div><div class="dw">This is what the eye must receive. The ray starts on the middle line and has climbed by $h$ after the distance $d$.</div></div>
+<div class="dl"><div class="dm">$$ 0 - h\,P_{\text{eye}} = \frac{h}{d}\ \Rightarrow\ P_{\text{eye}} = -\frac{1}{d} $$</div><div class="dw">The arrow leaves the plate as parallel light, at angle 0. Only the eye-side lens is on its way. The minus is there because its tilt counts inwards, and we need outwards. $h$ cancels, so all rays point back to the same place.</div></div>
+<div class="dl"><div class="dm">$$ h\,P_{\text{world}} + h\,P_{\text{eye}} = 0\ \Rightarrow\ P_{\text{world}} = +\frac{1}{d} $$</div><div class="dw">The light of the world meets both lenses at almost the same height. It must leave as it came, so the two tilts must cancel. A prescription adds its tilt in the same way. It sits on the eye side, where arrow and world both pass.</div></div>
+<div class="dl"><div class="dm">$$ h = 2\ \text{mm},\ d = 2\ \text{m}:\quad \pm\frac{0.002}{2} = \pm 0.001 $$</div><div class="dw">The tilt in radians, at the rim of a 4 mm pupil. That is 3.4 arcminutes: tiny, but the eye uses it to focus.</div></div>
+</div>
+<p><b>Check it.</b> Set the extra power to −0.5 D: the card gives 1/0.5 = 2 m, and the demo shows <b>2.0 m</b>. At −2.0 D it is <b>0.5 m</b>. The demo does not use the card: it bends a ray at each curved glass face. Remove the world-side lens, and the mountains come to 2.0 m as well.</p>
+<details class="more extra"><summary>More: how well the two lenses cancel</summary>
+<p>The cancelling is an approximation, because real lenses have a small gap. On the way across a gap $s$, the world-side lens has already brought the ray inwards by $h\,P_{\text{world}}\,s$. The eye-side lens then tilts it a little too weakly, and $P_{\text{world}}^2\,s$ is left over.</p>
+<p>In the demo the glass and air between the curved faces count as $s$ = 2.6 mm: $0.5^2 \times 0.0026 = 0.00065$ D. That is hundreds of times less than the 0.5 D itself.</p>
+</details>
+<details class="more extra"><summary>More: the prescription, an older eye, and why 2 m</summary>
+<p><b>The correction follows the same rule.</b> An eye with −3 D sees sharply only up to $1/3$ m, about 33 cm. Put $d = 1/3$ m into (A0.1): a lens of −3 D makes the far mountains seem to stand exactly there.</p>
+<p><b>An older eye.</b> Remove the world-side lens and set the focusing range to 0. Now both the mountains and the arrow blur a little: they stand at 2 m, and this eye can only focus far away.</p>
+<p>Why 2 m is a good choice for most eyes is told in <a data-ch-link="A8" data-hash="#where"></a>.</p>
+</details>
+<div class="trap"><p><b>The lens also changes the waveguide.</b> It moves the plate further from the eye, and more distance means a larger grating for the same freedom of eye movement (<a data-ch-link="A2" data-hash="#fit"></a>, <a data-ch-link="E3"></a>). It also adds thickness and weight.</p></div>
+</section>
+
+<section class="sec" id="map">
+<h2>From the device to the chapters</h2>
+<p class="lead">Which chapter answers which question?</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>Question</th><th>Go to</th></tr></thead><tbody>
+<tr><td>Eye and lenses</td><td>How does the eye see the image, and how is the stack of lenses put together?</td><td><a data-ch-link="A2"></a>, <a data-ch-link="J4"></a></td></tr>
+<tr><td>Light engine</td><td>Which small display: MicroLED, LCoS or scanned laser?</td><td><a data-ch-link="B5"></a></td></tr>
+<tr><td>Combiner</td><td>Mirror, block or waveguide?</td><td><a data-ch-link="C1"></a></td></tr>
+<tr><td>Waveguide</td><td>Which image fits, and how do gratings or mirrors copy the beam?</td><td><a data-ch-link="A5"></a>, <a data-ch-link="E3"></a>, <a data-ch-link="D1"></a></td></tr>
+<tr><td>Image quality</td><td>Is the colour right, and is the image clean?</td><td><a data-ch-link="A7"></a>, <a data-ch-link="E9"></a></td></tr>
+</tbody></table></div>
+</section>
+
+<div class="design"><b class="h">Design project · step 0: what are we building?</b>
+<p>Through the course we design one pair of glasses. We start from the person, not from the optics.</p>
+<ul>
+<li>Use: <b>green arrows and short text for navigation</b></li>
+<li>Image: <b>26° wide and 15° high</b> (30° diagonal), seen at <b>2 m</b>, so the push-pull pair is −0.5 D and +0.5 D</li>
+<li>Eyebox, the area where the eye can see the image: <b>10 mm wide and 8 mm high</b>, a little less than a typical 12 × 10 mm (examples in <a data-ch-link="C2"></a>)</li>
+<li>Distance from the plate to the eye: <b>18 mm</b></li>
+</ul>
+<p>The first plate follows in <a data-ch-link="A5"></a>.</p>
+</div>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does the projector not sit in front of the eye?</summary><p>It would block the view of the world. The combiner lets it sit at the side.</p></details>
+<details><summary>Someone has a prescription of −3 D and wears AR glasses without correction. How strong is the blur of an image at infinity, for a 4 mm pupil?</summary><p>The blur angle is pupil times focus error (proven in <a data-ch-link="A8" data-hash="#two-jobs"></a>): $0.004 \times 3 = 0.012$ rad, or 41 minutes of arc. That is more than a whole letter of 0.5°, so the text can not be read.</p></details>
+<details><summary>Why can the correction not go on the world side of the waveguide?</summary><p>The light of the virtual image starts in the waveguide and never passes the world-side lens. Only the world would be corrected.</p></details>
+<details><summary>You want the image at 1 m. Which two lenses do you need, for a wearer with −2 D?</summary><p>World side: +1 D. Eye side: −1 D for the distance and −2 D for the prescription, together −3 D.</p></details>
+<details><summary>Does a push-pull pair make the virtual image look three-dimensional?</summary><p>No. It places the whole image at one focus distance. Depth between objects comes from showing a slightly different image to each eye. When that distance and the focus distance disagree, viewers can get tired [2].</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<p>The 3D model, the lens equations and the simulated view were made for this course.</p>
+<ol>
+  <li>I. E. Sutherland, "A head-mounted three dimensional display", <i>Proc. AFIPS Fall Joint Computer Conference</i>, 757–764 (1968), <a href="https://doi.org/10.1145/1476589.1476686">doi:10.1145/1476589.1476686</a>. Read in the abstract; his full report of the same year is source [1] of <a data-ch-link="A1"></a>.</li>
+  <li>D. M. Hoffman, A. R. Girshick, K. Akeley and M. S. Banks, "Vergence–accommodation conflicts hinder visual performance and cause visual fatigue", <i>Journal of Vision</i> 8(3), 33 (2008), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2879326">full text</a>.</li>
+  <li>Amazon, "Smart glasses for delivery drivers", <a href="https://www.aboutamazon.com/news/transportation/smart-glasses-amazon-delivery-drivers">aboutamazon.com</a>.</li>
+  <li>"New glasses can transcribe speech in real time", <i>Scientific American</i>, <a href="https://www.scientificamerican.com/article/new-glasses-can-transcribe-speech-in-real-time/">article</a>.</li>
+  <li>"Case study: Boeing cuts production time with AR", AR Insider (2021), <a href="https://arinsider.co/2021/08/24/case-study-boeing-cuts-production-time-with-ar/">article</a>. The figure is the company's own.</li>
+  <li>Meta Platforms, annual report for 2025, segment results, <a href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026025534/meta-12312025x10kars.htm">SEC</a>. Operating loss of Reality Labs: 19.193 billion dollars.</li>
+  <li>M. Field, "Saudis take control of US augmented reality company Magic Leap", <i>The Telegraph</i> (26 December 2022), <a href="https://uk.finance.yahoo.com/news/saudis-control-us-augmented-reality-130510835.html">reprinted by Yahoo Finance</a>. "More than $4bn in debt and equity funding". Totals differ between sources.</li>
+</ol>
+</section>
+</main>
+<a href="../../../education.html" style="position:fixed;left:12px;bottom:12px;z-index:999;background:#0b1430;color:#ffb238;padding:6px 12px;border-radius:18px;font:14px sans-serif;text-decoration:none">← LEVSIM</a>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 · From VR to see-through AR</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="A1">
+<main>
+<div class="plain"><b class="h">In plain words</b>
+<p>Put on a VR headset and the room disappears. Everything you see is an image. Put on AR glasses and the room is still there, with a few glowing things added to it. They look alike from the outside. Inside they are opposites.</p>
+</div>
+
+<div class="story"><b class="h">The story behind it</b>
+<p>The first famous head-worn display was not VR. It was see-through. In 1968 Ivan Sutherland let people look through half-silvered mirrors and see glowing line drawings in the real room [1]. A mechanical arm hung from the ceiling and measured where the head was. Every device in this chapter is an attempt to keep his idea and lose the arm.</p>
+</div>
+
+<div class="bg">
+  <dl>
+    <dt>Combiner</dt><dd>The clear part that adds the image to your view of the world. <a data-ch-link="A0"></a></dd>
+    <dt>Field of view (FOV)</dt><dd>How large the image looks, as an angle. Your fist at arm's length is about 10° wide.</dd>
+    <dt>Nit</dt><dd>The unit for how bright a surface looks. A phone indoors is a few hundred nits, white paper in the sun is above ten thousand.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 230" role="img" aria-label="Three ways to see. In virtual reality a screen blocks the world. In video see-through a camera films the world and a screen shows it. In optical see-through light of the world passes clear glass and the display adds light.">
+  <text x="120" y="28" class="mid t">Virtual reality</text><text x="360" y="28" class="mid t">Video see-through</text><text x="600" y="28" class="mid t">Optical see-through</text>
+  <line class="dim" x1="240" y1="16" x2="240" y2="214"/><line class="dim" x1="480" y1="16" x2="480" y2="214"/>
+  <rect x="104" y="70" width="12" height="80" style="fill:var(--ink-2)"/><line class="opt" x1="122" y1="110" x2="176" y2="110" marker-end="url(#arr-opt)"/><circle class="box" cx="196" cy="110" r="14"/><line x1="24" y1="110" x2="92" y2="110" marker-end="url(#arr)"/><text x="58" y="92" class="mid s">world</text><text x="110" y="176" class="mid s">screen</text><text x="196" y="146" class="mid s">eye</text>
+  <rect class="box" x="312" y="94" width="28" height="32"/><rect x="350" y="70" width="12" height="80" style="fill:var(--ink-2)"/><line class="opt" x1="368" y1="110" x2="418" y2="110" marker-end="url(#arr-opt)"/><circle class="box" cx="438" cy="110" r="14"/><line x1="260" y1="110" x2="304" y2="110" marker-end="url(#arr)"/><text x="280" y="92" class="mid s">world</text><text x="340" y="176" class="mid s">camera and screen</text><text x="438" y="146" class="mid s">eye</text>
+  <rect class="m-glass" x="588" y="60" width="12" height="100"/><line x1="500" y1="104" x2="654" y2="104" marker-end="url(#arr)"/><line class="opt" x1="602" y1="118" x2="654" y2="118" marker-end="url(#arr-opt)"/><circle class="box" cx="676" cy="110" r="14"/><text x="532" y="92" class="mid s">world</text><text x="594" y="182" class="mid s">clear glass</text><text x="676" y="146" class="mid s">eye</text>
+</svg>
+<figcaption><b>Drawn:</b> what reaches the eye. Red is light made by the device. Only on the right does light of the real world arrive.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Replace or add</b>A headset replaces your view. Glasses only add light to it.</li>
+  <li><b>Black is free or impossible</b>A screen can show black. Clear glass can not.</li>
+  <li><b>Delay is seen differently</b>Against the real world, even a tiny delay shows.</li>
+</ul>
+</div>
+
+<section class="sec" id="seethrough">
+<h2>Video see-through and optical see-through</h2>
+<p class="lead">What changes when you look at the room through clear glass, and not at a screen?</p>
+<div class="tryit"><b class="h">Try it</b>
+<ol><li>Change from the video headset to optical see-through. <b>Guess first:</b> what happens to the robot's black parts?</li>
+<li>Keep the optical see-through. Switch the device off and on, then make the room brighter.</li>
+<li>Tick "Head is turning" and make the delay longer. Compare the three devices.</li></ol></div>
+<div class="demo" id="demo-see"></div>
+<script>
+(function () {
+  var W = 640, H = 360, L = {}, MODES = { vr: 'Virtual reality: everything is an image', vst: 'Video see-through: cameras and screens', ost: 'Optical see-through: clear glass' };
+  function cvs(fn) { var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d', { willReadFrequently: true }); fn(g); return g.getImageData(0, 0, W, H).data; }
+  function rect(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  function rr(g, c, x, y, w, h, r) { g.fillStyle = c; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); }
+  function el(g, c, x, y, a, b) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }
+  L.room = cvs(function (g) { rect(g, '#d8cdbb', 0, 0, W, 250); rect(g, '#a98a68', 0, 250, W, 110); rect(g, '#f4f6f5', 60, 40, 150, 130); rect(g, '#bcd9ea', 68, 48, 64, 114); rect(g, '#bcd9ea', 138, 48, 64, 114); el(g, '#86a873', 100, 165, 34, 22); el(g, '#7b9d69', 165, 168, 40, 26); rect(g, '#d8cdbb', 60, 170, 150, 30); rect(g, '#f4f6f5', 54, 168, 162, 7); rect(g, '#7a5b3e', 470, 60, 120, 190); ['#b5483f', '#3f6d8e', '#d1a045', '#5a7d58', '#8a5a83', '#c9c2b2'].forEach(function (c, i) { rect(g, c, 480 + i * 17, 74, 14, 58); rect(g, c, 565 - i * 17, 150, 14, 60); }); rect(g, '#5b4330', 470, 136, 120, 6); rect(g, '#5b4330', 470, 214, 120, 6); rr(g, '#c59a6c', 170, 270, 330, 22, 8); rect(g, '#9a744c', 195, 290, 16, 70); rect(g, '#9a744c', 460, 290, 16, 70); rr(g, '#f2efe8', 212, 243, 26, 28, 5); });
+  L.sea = cvs(function (g) { var q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#3a2a78'); q.addColorStop(0.55, '#d0668a'); q.addColorStop(0.72, '#f0b27a'); g.fillStyle = q; g.fillRect(0, 0, W, H); el(g, '#ffe6b0', 470, 185, 46, 46); g.fillStyle = '#4a2f66'; g.beginPath(); g.moveTo(0, 235); g.lineTo(90, 150); g.lineTo(170, 225); g.lineTo(260, 165); g.lineTo(370, 240); g.lineTo(520, 180); g.lineTo(640, 240); g.lineTo(640, 360); g.lineTo(0, 360); g.fill(); rect(g, '#2f2250', 0, 262, W, 98); rr(g, '#6a4c93', 170, 270, 330, 22, 8); });
+  var bot = function (g) { el(g, 'rgba(0,0,0,.45)', 345, 270, 58, 7); rr(g, '#f2b600', 305, 185, 78, 62, 14); rr(g, '#0b0b0c', 300, 120, 88, 62, 18); el(g, '#ffffff', 325, 150, 12, 12); el(g, '#ffffff', 363, 150, 12, 12); el(g, '#0b0b0c', 327, 151, 5, 5); el(g, '#0b0b0c', 361, 151, 5, 5); rr(g, '#0b0b0c', 318, 202, 52, 26, 6); rr(g, '#0b0b0c', 312, 244, 20, 26, 5); rr(g, '#0b0b0c', 356, 244, 20, 26, 5); rr(g, '#f2b600', 286, 192, 16, 42, 8); rr(g, '#f2b600', 386, 192, 16, 42, 8); rect(g, '#0b0b0c', 342, 100, 4, 22); el(g, '#e8463c', 344, 98, 7, 7); };
+  L.bot = cvs(bot);
+  var lin = new Float32Array(256), i; for (i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2);
+  function enc(v) { return v <= 0 ? 0 : v >= 1 ? 255 : 255 * Math.pow(v, 1 / 2.2); }
+  Course.demo('#demo-see', {
+    title: 'Video and optical see-through', layout: 'top',
+    controls: [
+      { key: 'm', type: 'switch', label: 'Device', options: [['vr', 'VR headset'], ['vst', 'video see-through'], ['ost', 'optical see-through']], value: 'vst' },
+      { key: 'r', label: 'Luminance of white paper in the room', min: 50, max: 10000, value: 200, log: true, unit: 'nits', fmt: function (v) { return v.toFixed(0); } },
+      { key: 't', label: 'Motion-to-photon latency', min: 0, max: 100, step: 1, value: 12, unit: 'ms', fmt: function (v) { return v.toFixed(0); } },
+      { key: 'h', type: 'toggle', label: 'Head rotation', value: false },
+      { key: 'on', type: 'toggle', label: 'Device on', value: true }
+    ],
+    render: function (v, ui) {
+      var deg = v.h ? 100 * v.t / 1000 : 0, sh = Math.round(deg * W / 60), host = ui.slot(0), c = host.querySelector('canvas'); if (!c) { host.innerHTML = ''; c = document.createElement('canvas'); c.width = W; c.height = H; c.setAttribute('role', 'img'); c.style.cssText = 'width:100%;height:auto;display:block;border-radius:8px'; host.appendChild(c); }
+      c.setAttribute('aria-label', MODES[v.m] + (v.on ? '' : ', switched off'));
+      var g = c.getContext('2d'), im = g.createImageData(W, H), o = im.data, bg = v.m === 'vr' ? L.sea : L.room, D = 1000, T = 0.85, wh = Math.max(v.r * T, v.on ? D : 0), x, y, k, p, q, a, b, wall = 0, white = 0, black = 0;
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) { p = (y * W + x) * 4; o[p + 3] = 255;
+        if (v.m === 'ost') { q = x - sh; q = q < 0 || q >= W ? -1 : (y * W + q) * 4; a = q < 0 || !v.on ? 0 : L.bot[q + 3] / 255; for (k = 0; k < 3; k++) { b = lin[bg[p + k]] * v.r * T + (a ? a * lin[L.bot[q + k]] * D : 0); o[p + k] = enc(b / wh); if (k === 1 && y === 143 && q >= 0) { if (q === (y * W + 320) * 4) { white = b; wall = lin[bg[p + 1]] * v.r * T; } if (q === (y * W + 306) * 4) black = b; } } }
+        else { if (!v.on) { o[p] = o[p + 1] = o[p + 2] = 6; continue; } q = Math.max(0, Math.min(W - 1, x - sh)); q = (y * W + q) * 4; a = L.bot[q + 3] / 255; for (k = 0; k < 3; k++) o[p + k] = enc(lin[bg[q + k]] * (1 - a) + lin[L.bot[q + k]] * a); } }
+      g.putImageData(im, 0, 0);
+      var cr = wall ? white / wall : 1, nit = function (q) { return q.toFixed(0); };
+      ui.readout([['the real room reaches you', v.m === 'vr' ? 'not at all' : v.m === 'vst' ? 'as a video' : 'directly, as light'], ['when switched off', v.m === 'ost' ? 'the real view remains' : 'dark'], ['registration error', v.h ? deg.toFixed(1) + '°: ' + (v.m === 'ost' ? 'only the robot' : v.m === 'vst' ? 'the whole world' : 'the whole scene') : 'tick "Head rotation"'], ['white eye / background', v.m === 'ost' ? (v.on ? nit(white) + ' / ' + nit(wall) + ' nits = ' + cr.toFixed(cr < 2 ? 2 : 1) + ' : 1' : 'no image') : v.on ? 'set by the screen' : 'no image'], ['black head / background', v.m === 'ost' ? (v.on ? nit(black) + ' / ' + nit(wall) + ' nits' : 'no image') : v.on ? 'solid black' : 'no image']]);
+      if (!v.on) ui.badge(v.m === 'ost' ? 'You still see the world' : 'You see nothing', v.m === 'ost' ? 'good' : 'bad'); else if (v.m === 'ost' && cr < 1.5) ui.badge('Contrast too low: robot washed out', 'bad'); else ui.badge(v.m === 'ost' ? 'Real view, robot transparent' : v.m === 'vst' ? 'Opaque robot, world as video' : 'Real world is gone', v.m === 'ost' ? 'good' : 'warn');
+      ui.note('Model: optical see-through display with 1000 nits for white, glasses that pass 85 % of the room light. The wall has 62 % of the nits of white paper. The room light changes only the view in optical see-through. Also: an eye adapted to the brighter of the two, head turning to the right at 100° per second, view 60° wide. Video see-through is taken as perfect in brightness; real ones also add noise, blur and a limited field.');
+    }
+  });
+})();
+</script>
+<p><b>What you see.</b> Through the optical see-through the black head is gone. With the device off, the room stays. In strong light the robot fades. When the head turns, VR and video see-through show everything with the same latency, but in optical see-through only the robot slides.</p>
+<h3>Video see-through (VST)</h3>
+<p>Cameras film the room, and screens show the film. The robot is solid, because the computer can simply <i>replace</i> pixels. The price is that it must rebuild the whole world, all the time. Apple Vision Pro is the best-known example [9].</p>
+<details class="more extra"><summary>More: Apple Vision Pro in numbers, and an earlier headset</summary>
+<p>Apple gives 12 milliseconds from light entering the camera to light leaving the screen, with a special chip just for this work. The headset is a complete computer. The current model weighs 750 to 800 grams, and the battery adds another 353 grams on a cable [9].</p>
+<p>It was not the first of its kind: Varjo sold a headset that worked this way in 2019 [16].</p>
+</details>
+<h3>Optical see-through (OST): an additive display</h3>
+<p>Here nothing has to be rebuilt. If the battery is empty, you are wearing glasses. This course calls them <b>AR glasses</b>, and the clear part that adds the light is the <b>combiner</b>.</p>
+<p>But glasses can only <b>add</b> light. So black is transparent, shadows are impossible, and the image must be bright enough to win against the sun.</p>
+<div class="eq key" data-label="Luminance and contrast ratio in optical see-through" data-src="Derived below, by adding two lights">
+$$ L_{\text{seen}} = T\,L_{\text{world}} + L_{\text{display}},\qquad C = 1 + \frac{L_{\text{display}}}{T\,L_{\text{world}}} $$
+<div class="where">$L$ luminance in nits · $T$ share of the world's light that passes the glasses · $C$ contrast against the scene behind. 1000 nits on a wall of 124 nits, $T = 0.85$: $C = 10.5$</div>
+</div>
+<p><b>Where (A1.1) comes from.</b> Two lamps on one wall make it brighter than either lamp alone. In the same way, the light of the display lands in the eye on top of the light of the world. Contrast here means bright divided by background. Assumed: the glass adds no glare of its own, and it dims all colours equally.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ T\,L_{\text{world}} $$</div><div class="dw">The background. The glasses let only the share $T$ of the world pass.</div></div>
+<div class="dl"><div class="dm">$$ L_{\text{seen}} = T\,L_{\text{world}} + L_{\text{display}} $$</div><div class="dw">Where the image is, the display adds its light. The two lights are independent, so their nits add.</div></div>
+<div class="dl"><div class="dm">$$ L_{\text{display}} \ge 0 \;\Rightarrow\; L_{\text{seen}} \ge T\,L_{\text{world}} $$</div><div class="dw">A display can send no light, but not less than none. So no pixel can look darker than the world seen through the glass beside it: <b>black is transparent</b>, and a shadow can not be drawn.</div></div>
+<div class="dl"><div class="dm">$$ C = \frac{T\,L_{\text{world}} + L_{\text{display}}}{T\,L_{\text{world}}} = 1 + \frac{L_{\text{display}}}{T\,L_{\text{world}}} $$</div><div class="dw">Divide the image by the background beside it. The background divided by itself is the 1.</div></div>
+</div>
+<p><b>Check it.</b> Set the demo to optical see-through and 200 nits. The card gives $1 + 1000/(0.85 \times 124) = 10.5$. The demo adds the two lights point by point, then compares two points: 1105 nits against 105, also <b>10.5</b>. The black head has 106 nits, so it looks like the wall. At 10 000 nits both give 1.19, and the robot fades.</p>
+<p><b>How bright must the display be?</b> To look twice as bright as its background ($C = 2$), it must add as much light as the background sends. For white paper in the sun, that is 85 % of 10 000 nits: <b>8500 nits</b>.</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>Virtual reality</th><th>Video see-through</th><th>Optical see-through</th></tr></thead><tbody>
+<tr><td>Real world</td><td>hidden</td><td>filmed and shown</td><td>seen directly</td></tr>
+<tr><td>Virtual things</td><td>solid</td><td>solid, with shadows</td><td>transparent, no real black</td></tr>
+<tr><td>If power fails</td><td>dark</td><td>dark</td><td>optical see-through</td></tr>
+<tr><td>Others see your eyes</td><td>no</td><td>no, or as an image</td><td>yes</td></tr>
+<tr><td>Hardest part</td><td>wide image, comfort</td><td>computing, weight, heat</td><td>the optics: brightness, FOV, clear glass</td></tr>
+</tbody></table></div>
+<p>A headset is good for an hour of deep work or play. Glasses are for the whole day. For that, <b>the optics must do quietly what video see-through does with a computer</b>. So we need a <b>waveguide</b>, a thin clear plate that carries the image.</p>
+<details class="more extra"><summary>More: one line from the real to the virtual</summary>
+<p>The two families are not rivals with one winner. They are points on one line, from the fully real to the fully virtual, which Milgram and Kishino drew in 1994 [17].</p>
+</details>
+<div class="trap"><p><b>"See-through" has two meanings.</b> Always ask: does light from the room reach the eye, or only a video of it?</p></div>
+</section>
+
+<section class="sec" id="history">
+<h2>See-through displays from 1968 to 2025</h2>
+<p class="lead">The idea was complete in 1968: what has changed since then?</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Seven see-through devices from 1968 to 2025, each drawn from the front, with the size of its image below. The images grow up to Magic Leap 2 in 2022, and the image of Ray-Ban Display in 2025 is the smallest.">
+  <text x="52.0" y="18" class="mid t">1968</text><g transform="translate(8.0 30) scale(.44)"><rect x="94" y="0" width="12" height="34" rx="2" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:1.5"/><rect x="97" y="0" width="6" height="34" rx="1" style="fill:#39424f;stroke:none;stroke-width:1.5"/><path d="M72 40H128L122 30H78Z" style="fill:#8d98a8;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M66 128C58 112 60 92 62 78C64 52 80 40 100 40C120 40 136 52 138 78C140 92 142 112 134 128" style="fill:#4a5463;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M62 66C74 58 126 58 138 66V76C126 69 74 69 62 76Z" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><rect x="34" y="72" width="26" height="17" rx="3" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5"/><rect x="22" y="74" width="14" height="13" rx="3" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="34" cy="80.5" r="0.1" style="fill:#39424f;stroke:none;stroke-width:1.5"/><path d="M60 76L70 84V96L60 89Z" style="fill:#8d98a8;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M74 82H94V98H74Z" style="fill:#7fb4d8;stroke:#c3ccd8;stroke-width:1.5;fill-opacity:.55" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 72V62" style="fill:none;stroke:#c3ccd8;stroke-width:3" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><rect x="34" y="72" width="26" height="17" rx="3" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5"/><rect x="22" y="74" width="14" height="13" rx="3" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="34" cy="80.5" r="0.1" style="fill:#39424f;stroke:none;stroke-width:1.5"/><path d="M60 76L70 84V96L60 89Z" style="fill:#8d98a8;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M74 82H94V98H74Z" style="fill:#7fb4d8;stroke:#c3ccd8;stroke-width:1.5;fill-opacity:.55" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 72V62" style="fill:none;stroke:#c3ccd8;stroke-width:3" stroke-linejoin="round" stroke-linecap="round" /></g></g><circle cx="52.0" cy="153" r="36" style="fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:2;stroke-dasharray:5 4"/><text x="52.0" y="222" class="mid">Sutherland</text><text x="52.0" y="241" class="mid s">about 40°</text>
+  <text x="154.7" y="18" class="mid t">2016</text><g transform="translate(110.7 30) scale(.44)"><path d="M14 50C30 18 170 18 186 50L182 74C160 40 40 40 18 74Z" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M12 56C40 30 160 30 188 56C192 78 186 96 172 104C156 112 132 112 120 106C112 101 108 90 100 90C92 90 88 101 80 106C68 112 44 112 28 104C14 96 8 78 12 56Z" style="fill:#161b22;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M24 60C52 42 148 42 176 60C178 66 178 70 177 74C150 58 50 58 23 74C22 70 22 66 24 60Z" style="fill:#39424f;stroke:none;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><rect x="86" y="52" width="28" height="9" rx="4" style="fill:#0b0e12;stroke:#5d6878;stroke-width:1.5"/><circle cx="48" cy="58" r="3.4" style="fill:#0b0e12;stroke:#8d98a8;stroke-width:1.5"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="48" cy="58" r="3.4" style="fill:#0b0e12;stroke:#8d98a8;stroke-width:1.5"/></g><path d="M26 80C30 66 60 60 82 60L60 104C44 106 26 100 26 80Z" style="fill:#ffffff;stroke:none;stroke-width:1.5;fill-opacity:.16" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 60L4 66V84L13 90" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><path d="M12 60L4 66V84L13 90" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /></g></g><rect x="128.1" y="138.0" width="53.3" height="30.1" style="fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:2"/><text x="154.7" y="222" class="mid">HoloLens</text><text x="154.7" y="241" class="mid s">34°</text>
+  <text x="257.4" y="18" class="mid t">2018</text><g transform="translate(213.4 30) scale(.44)"><path d="M10 52C28 24 172 24 190 52L188 66C168 40 32 40 12 66Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M22 48C46 34 154 34 178 48C188 56 188 88 176 98C160 110 124 108 114 92C108 82 92 82 86 92C76 108 40 110 24 98C12 88 12 56 22 48Z" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><circle cx="58" cy="73" r="30" style="fill:#39424f;stroke:#c3ccd8;stroke-width:2"/><circle cx="58" cy="73" r="24" style="fill:#161b22;stroke:#8d98a8;stroke-width:1.5"/><circle cx="58" cy="73" r="15" style="fill:#26313f;stroke:#4d5b6d;stroke-width:1"/><path d="M42 60A21 21 0 0 1 62 51" style="fill:none;stroke:#ffffff;stroke-width:3;stroke-opacity:.45" stroke-linejoin="round" stroke-linecap="round"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="58" cy="73" r="30" style="fill:#39424f;stroke:#c3ccd8;stroke-width:2"/><circle cx="58" cy="73" r="24" style="fill:#161b22;stroke:#8d98a8;stroke-width:1.5"/><circle cx="58" cy="73" r="15" style="fill:#26313f;stroke:#4d5b6d;stroke-width:1"/><path d="M42 60A21 21 0 0 1 62 51" style="fill:none;stroke:#ffffff;stroke-width:3;stroke-opacity:.45" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="25" cy="58" r="4.4" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="33" cy="48" r="3" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="25" cy="58" r="4.4" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="33" cy="48" r="3" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/></g><rect x="94" y="50" width="12" height="6" rx="3" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/></g><rect x="221.4" y="126.0" width="72.0" height="54.0" style="fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:2"/><text x="257.4" y="222" class="mid">Magic Leap One</text><text x="257.4" y="241" class="mid s">50°</text>
+  <text x="360.1" y="18" class="mid t">2019</text><g transform="translate(316.1 30) scale(.44)"><path d="M20 46C34 14 166 14 180 46L176 56C150 38 50 38 24 56Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M16 44C40 30 160 30 184 44C188 52 186 60 182 64C150 52 50 52 18 64C14 60 12 52 16 44Z" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><circle cx="44" cy="48" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="62" cy="45" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="44" cy="48" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="62" cy="45" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/></g><rect x="90" y="40" width="20" height="7" rx="3" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><path d="M22 63C54 53 146 53 178 63C180 82 174 100 160 106C146 111 128 110 120 102C112 94 108 86 100 86C92 86 88 94 80 102C72 110 54 111 40 106C26 100 20 82 22 63Z" style="fill:#7e93a8;stroke:#c3ccd8;stroke-width:2;fill-opacity:.45" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 70H82V94H44Z" style="fill:#9fd0ee;stroke:#cfe6f5;stroke-width:1;fill-opacity:.35" stroke-linejoin="round" stroke-linecap="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M44 70H82V94H44Z" style="fill:#9fd0ee;stroke:#cfe6f5;stroke-width:1;fill-opacity:.35" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M28 68C40 64 56 62 70 61L50 106C34 104 27 86 28 68Z" style="fill:#ffffff;stroke:none;stroke-width:1.5;fill-opacity:.16" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="321.4" y="126.9" width="77.4" height="52.2" style="fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:2"/><text x="360.1" y="222" class="mid">HoloLens 2</text><text x="360.1" y="241" class="mid s">52°</text>
+  <text x="462.8" y="18" class="mid t">2022</text><g transform="translate(418.8 30) scale(.44)"><path d="M172 60C188 70 186 96 190 128" style="fill:none;stroke:#c3ccd8;stroke-width:4" stroke-linejoin="round" stroke-linecap="round" /><path d="M172 60C188 70 186 96 190 128" style="fill:none;stroke:#39424f;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M20 46L6 50V72L22 78Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><path d="M20 46L6 50V72L22 78Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /></g><path d="M20 42C48 28 152 28 180 42C186 50 186 62 178 74C170 98 126 104 112 80C108 74 92 74 88 80C74 104 30 98 22 74C14 62 14 50 20 42Z" style="fill:#8d98a8;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><circle cx="57" cy="68" r="26" style="fill:#39424f;stroke:#c3ccd8;stroke-width:2"/><circle cx="57" cy="68" r="22" style="fill:#2a3644;stroke:#5d6878;stroke-width:1"/><path d="M42 60A17 17 0 0 1 58 51" style="fill:none;stroke:#ffffff;stroke-width:3;stroke-opacity:.45" stroke-linejoin="round" stroke-linecap="round"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="57" cy="68" r="26" style="fill:#39424f;stroke:#c3ccd8;stroke-width:2"/><circle cx="57" cy="68" r="22" style="fill:#2a3644;stroke:#5d6878;stroke-width:1"/><path d="M42 60A17 17 0 0 1 58 51" style="fill:none;stroke:#ffffff;stroke-width:3;stroke-opacity:.45" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="88" y="38" width="24" height="24" rx="5" style="fill:#0b0e12;stroke:#5d6878;stroke-width:1.5"/><circle cx="94.5" cy="45" r="3.4" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="94.5" cy="45" r="3.4" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1"/></g><path d="M88 52H112M100 52V62" style="fill:none;stroke:#5d6878;stroke-width:1" stroke-linejoin="round" stroke-linecap="round" /></g><rect x="422.7" y="104.8" width="80.3" height="96.5" style="fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:2"/><text x="462.8" y="222" class="mid">Magic Leap 2</text><text x="462.8" y="241" class="mid s">70°</text>
+  <text x="565.5" y="18" class="mid t">2024</text><g transform="translate(521.5 30) scale(.44)"><path d="M178 52C194 60 188 98 192 128" style="fill:none;stroke:#c3ccd8;stroke-width:4" stroke-linejoin="round" stroke-linecap="round" /><path d="M178 52C194 60 188 98 192 128" style="fill:none;stroke:#39424f;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M22 44L10 48V58L22 62Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><path d="M22 44L10 48V58L22 62Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /></g><path d="M20 42C44 37 80 38 92 44C97 46 103 46 108 44C120 38 156 37 180 42C184 48 182 56 180 62C177 86 166 96 144 96C120 96 112 84 108 66C106 58 94 58 92 66C88 84 80 96 56 96C34 96 23 86 20 62C18 56 16 48 20 42Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M29 50C46 46 74 47 85 52C87 66 80 88 56 88C36 88 30 76 29 50Z" style="fill:#161b22;stroke:#8d98a8;stroke-width:1.2" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><path d="M29 50C46 46 74 47 85 52C87 66 80 88 56 88C36 88 30 76 29 50Z" style="fill:#161b22;stroke:#8d98a8;stroke-width:1.2" stroke-linejoin="round" stroke-linecap="round" /></g><path d="M34 52C44 49 52 49 60 49L44 85C36 80 33 68 34 52Z" style="fill:#ffffff;stroke:none;stroke-width:1.5;fill-opacity:.16" stroke-linejoin="round" stroke-linecap="round"/><path d="M116 52C124 49 134 49 142 49L126 84C118 78 115 66 116 52Z" style="fill:#ffffff;stroke:none;stroke-width:1.5;fill-opacity:.16" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="526.3" y="130.9" width="78.5" height="44.1" style="fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:2"/><text x="565.5" y="222" class="mid">XREAL One</text><text x="565.5" y="241" class="mid s">50°</text>
+  <text x="668.2" y="18" class="mid t">2025</text><g transform="translate(624.2 30) scale(.44)"><path d="M20 42L8 46V60L20 62Z" style="fill:#161b22;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><path d="M20 42L8 46V60L20 62Z" style="fill:#161b22;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /></g><path d="M16 38C40 33 78 34 90 42C96 45 104 45 110 42C122 34 160 33 184 38C188 46 186 56 182 62C178 90 166 100 144 100C120 100 112 86 109 68C107 60 93 60 91 68C88 86 80 100 56 100C34 100 22 90 18 62C14 56 12 46 16 38Z" style="fill:#161b22;stroke:#c3ccd8;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M31 51C46 47 72 48 82 53C84 68 78 90 56 90C38 90 32 78 31 51Z" style="fill:#a9c6da;stroke:#8d98a8;stroke-width:1.2;fill-opacity:.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M31 51C46 47 72 48 82 53C84 68 78 90 56 90C38 90 32 78 31 51Z" style="fill:#a9c6da;stroke:#8d98a8;stroke-width:1.2;fill-opacity:.5" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="24" cy="46" r="4.6" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.4"/><circle cx="24" cy="46" r="2" style="fill:#0b0e12;stroke:none;stroke-width:1.5"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="24" cy="46" r="4.6" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.4"/><circle cx="24" cy="46" r="2" style="fill:#0b0e12;stroke:none;stroke-width:1.5"/></g><rect x="40" y="68" width="15" height="15" rx="2" style="fill:#56d39b;stroke:#d6fff0;stroke-width:1"/></g><rect x="655.6" y="140.4" width="25.2" height="25.2" style="fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:2"/><text x="668.2" y="222" class="mid">Ray-Ban Display</text><text x="668.2" y="241" class="mid s">20°</text>
+</svg>
+<figcaption><b>Green, drawn to one scale:</b> the images of seven see-through devices, with their diagonals [1, 5, 6, 7, 8, 10, 19]. Dashed: shape simplified. The devices are our own simple drawings, not to scale.</figcaption>
+</figure>
+<p>From 2016 to 2022 the image grew, and then it became <i>small</i> again. That was not a step back. It was a different answer to the question of <a data-ch-link="A0"></a>: what must be shown?</p>
+<details class="more extra"><summary>More: the timeline, from Sutherland to Meta</summary>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Year</th><th>What happened</th><th>What it added</th></tr></thead><tbody>
+<tr><td>1968</td><td>Sutherland's see-through display [1]</td><td>line drawings in the real room, about 40° of view, head position measured</td></tr>
+<tr><td>1992</td><td>Caudell and Mizell at Boeing publish the term <b>augmented reality</b> [2]</td><td>a purpose: instructions laid over the work in a factory</td></tr>
+<tr><td>2013</td><td>Google Glass [3]</td><td>light enough to wear, one small screen over the right eye, seen through a small glass block</td></tr>
+<tr><td>2016</td><td>First Oculus Rift for consumers [4]; first HoloLens for developers [5]</td><td>VR and AR go separate ways in the same month. HoloLens uses <b>waveguides</b></td></tr>
+<tr><td>2018</td><td>Magic Leap One [6]</td><td>a stack of six thin waveguides: three colours, each for two focus distances</td></tr>
+<tr><td>2019</td><td>HoloLens 2 [7]</td><td>a larger image, drawn by laser beams and moving mirrors</td></tr>
+<tr><td>2022</td><td>Magic Leap 2 [8]</td><td>up to 70° of view across the diagonal</td></tr>
+<tr><td>2024</td><td>Apple Vision Pro [9]</td><td>video see-through as a complete computer</td></tr>
+<tr><td>2019–2024</td><td>Nreal, now XREAL: "cinema glasses" [19]</td><td>a large screen for a phone, light and affordable, with a <b>birdbath</b> and no waveguide</td></tr>
+<tr><td>2025</td><td>Meta Ray-Ban Display [10]</td><td>a small image for one eye, in something that looks like glasses</td></tr>
+</tbody></table></div>
+</details>
+<div class="tryit"><b class="h">Try it</b>
+<ol><li><b>Guess first:</b> you stand in front of a street. How much of it does each image cover?</li>
+<li>Compare each image with its weight on the head.</li></ol></div>
+<div class="demo" id="demo-size"></div>
+<script>
+(function () {
+  var D = {
+    h1: ['HoloLens, 2016', 29.6, 16.7, 34, 579, 'on the head', 'both', 'width and height worked out from 34° diagonal, 16:9'],
+    m1: ['Magic Leap One, 2018', 40, 30, 50, 316, 'in a 415 g pack on a cable', 'both', 'width and height from the documents for developers'],
+    h2: ['HoloLens 2, 2019', 43, 29, 52, 566, 'on the head', 'both', 'width and height worked out from 52° diagonal, 3:2'],
+    m2: ['Magic Leap 2, 2022', 44.6, 53.6, 70, 260, 'in a 420 g pack on a cable', 'both', 'width and height from the maker'],
+    xr: ['XREAL One, announced 2024', 43.6, 24.5, 50, 82, 'in the phone, on a cable', 'both', 'no waveguide but a birdbath; width and height worked out from 50° diagonal, 16:9'],
+    rb: ['Meta Ray-Ban Display, 2025', 14, 14, 20, 69, 'in the glasses', 'right eye only', 'values as published in a review']
+  };
+  Course.demo('#demo-size', {
+    title: 'Field of view of real devices', layout: 'top',
+    controls: [{ key: 'd', type: 'switch', label: 'Device', options: [['h1', 'HoloLens'], ['m1', 'Magic Leap One'], ['h2', 'HoloLens 2'], ['m2', 'Magic Leap 2'], ['xr', 'XREAL One'], ['rb', 'Ray-Ban Display']], value: 'h1' }],
+    render: function (v, ui) {
+      var d = D[v.d], k = 6.4, w = d[1] * k, h = d[2] * k, cx = 400, cy = 205, G = '#23e06a', others = '';
+      Object.keys(D).forEach(function (q) { if (q !== v.d) others += '<rect x="' + (cx - D[q][1] * k / 2) + '" y="' + (cy - D[q][2] * k / 2) + '" width="' + D[q][1] * k + '" height="' + D[q][2] * k + '" style="fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:6 5"/>'; });
+      ui.slot(0).innerHTML = '<svg viewBox="0 0 800 410" role="img" aria-label="A street with the outline of the image of ' + d[0] + '" style="width:100%;height:auto;display:block;border-radius:8px"><rect width="800" height="410" fill="#a9c7dc"/><path d="M0 0 H210 V260 L0 340Z" fill="#b98f73"/><path d="M800 0 H590 V260 L800 340Z" fill="#8d9aa8"/><g fill="#f0e6d8"><path d="M30 50 h50 v70 h-50zM120 60 h42 v62 h-42zM30 165 h50 v72 h-50zM120 160 h42 v62 h-42z"/><path d="M630 60 h42 v62 h-42zM715 50 h50 v70 h-50zM630 160 h42 v62 h-42zM715 165 h50 v72 h-50z"/></g><path d="M210 260 H590 L800 340 V410 H0 V340Z" fill="#b9b5ac"/><path d="M330 260 H470 L650 410 H150Z" fill="#5c6067"/>'
+        + others + [-1, 1].map(function (q) { var n = Math.sqrt(w * w + h * h) / 2, f = 34 / n; return '<line x1="' + (cx + q * w / 2 * f) + '" y1="' + (cy + q * h / 2 * f) + '" x2="' + (cx + q * w / 2) + '" y2="' + (cy + q * h / 2) + '" style="stroke:#0c3a1c;stroke-width:2"/>'; }).join('') + '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" style="fill:' + G + ';fill-opacity:.16;stroke:' + G + ';stroke-width:4"/><text x="' + cx + '" y="' + (cy + 8) + '" text-anchor="middle" style="font:700 22px Helvetica,Arial,sans-serif;fill:#0c3a1c;stroke:none">' + d[3] + '°</text></svg>';
+      ui.readout([['field of view', (d[1] % 1 ? d[1].toFixed(1) : d[1]) + '° × ' + (d[2] % 1 ? d[2].toFixed(1) : d[2]) + '°'], ['area, HoloLens = 1', (d[1] * d[2] / (D.h1[1] * D.h1[2])).toFixed(d[1] < 20 ? 2 : 1)], ['mass on the head', d[4] ? d[4] + ' g' : d[5]], ['computer and battery', d[4] ? d[5] : '–'], ['image for', d[6] === 'both' ? 'both eyes' : d[6]]]);
+      ui.note('<b>' + d[0] + '.</b> ' + d[7].charAt(0).toUpperCase() + d[7].slice(1) + '. The dark line is the diagonal. The street is 125° wide here; white dashes are the other devices. Sources [5, 6, 7, 8, 10, 15, 19].');
+    }
+  });
+})();
+</script>
+<p><b>What you see.</b> No image fills the street: the widest covers about 45° of its 125°. The largest has about twelve times the area of the smallest. But the lightest device, with everything inside, has the smallest image.</p>
+<p>XREAL One looks like the winner: a large image, and only 82 g. But it has <b>no waveguide</b>. It uses two half mirrors, called a <b>birdbath</b>: a good image, but thick optics, a dark view of the world, and a cable to the phone. <a data-ch-link="C1"></a> compares the two.</p>
+<details class="more extra"><summary>More: what each way is good for</summary>
+<p>A birdbath is cheap to make. It suits a film on the sofa, and not a walk through the city.</p>
+<p>With a waveguide, a larger image needs glass that bends light more strongly (a higher <b>refractive index</b>), a larger plate and more light, as the next chapters show.</p>
+</details>
+<div class="trap"><p><b>Diagonal numbers mislead.</b> From 34° to 52° sounds like half more. In area it is more than double. Always ask for width <i>and</i> height.</p></div>
+<div class="eq key" data-label="Area of the field of view from its diagonal" data-src="Derived below, for a flat image">
+$$ A = d^2\,\frac{r}{1 + r^2} $$
+<div class="where">$A$ area in square degrees · $d$ diagonal in degrees · $r$ width divided by height. HoloLens, 34° and 16:9: $1156 \times 0.427 = 494$</div>
+</div>
+<p><b>Where (A1.2) comes from.</b> The diagonal cuts the image into two triangles with a right angle. We treat angles like lengths on a flat sheet. This is an approximation: for a flat image, the area comes out 3 % too small at 34° and 7 % at 52°.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ d^2 = w^2 + h^2 $$</div><div class="dw">Pythagoras, for one of the two triangles with width $w$ and height $h$.</div></div>
+<div class="dl"><div class="dm">$$ d^2 = h^2\,(1 + r^2) $$</div><div class="dw">The shape of the image is known, so replace the width by $w = r\,h$.</div></div>
+<div class="dl"><div class="dm">$$ A = w\,h = r\,h^2 = d^2\,\frac{r}{1 + r^2} $$</div><div class="dw">The area needs $h^2$, and the line above gives it. The diagonal enters <b>squared</b>: that is what misleads.</div></div>
+<div class="dl"><div class="dm">$$ \frac{A_2}{A_1} = \left(\frac{52}{34}\right)^2 \times \frac{0.462}{0.427} = 2.5 $$</div><div class="dw">HoloLens 2 against HoloLens. The diagonal alone brings 2.3. The rest is the shape: 3:2 is closer to a square than 16:9.</div></div>
+</div>
+<p><b>Check it.</b> For Magic Leap 2 the maker gives width, height <i>and</i> diagonal. The card, with 70° and $r = 44.6/53.6 = 0.83$, gives $4900 \times 0.492 = 2409$, or <b>4.9</b> times HoloLens. Choose it in the demo, which multiplies the maker's width and height: <b>4.8</b>. The small gap is rounding: $\sqrt{44.6^2 + 53.6^2} = 69.7°$, not 70°. So this maker treats angles like lengths too. The check tests the algebra, not the approximation. (For HoloLens 2 the demo shows 2.5 as well, but there it uses the same Pythagoras.)</p>
+</section>
+
+<section class="sec" id="sense">
+<h2>Head tracking: camera, IMU and sensor fusion</h2>
+<p class="lead">How can an arrow stay on a door while you turn your head?</p>
+<p>The display sits on your head. Turn 10° to the right, and an arrow that is not corrected turns with you: it leaves the door by 10°. So the glasses must move it 10° the other way across the display. Then its pixels seem to stick to the door. This is called <b>pixel stick</b>, or a <b>world-locked</b> image. For this, the glasses must know where your head points.</p>
+<p><b>Cameras</b> recognise fixed points in the room, but each camera frame takes time. An <b>inertial measurement unit</b> (IMU) feels every turn at once. But it only feels <i>changes</i>, and its small errors add up.</p>
+<div class="tryit"><b class="h">Try it</b>
+<ol><li>Use the <b>camera</b>. Drag <b>Time</b> slowly: the head turns left and right. When is the arrow most wrong?</li>
+<li><b>Guess first:</b> is the <b>motion sensor</b> alone better or worse? Look at the start, then the end.</li>
+<li>Use <b>both</b>.</li></ol></div>
+<div class="demo" id="demo-track"></div>
+<script>
+(function () {
+  var TT = 8, FPS = 30, LAG = 0.04, BIAS = 0.8;
+  function head(t) { return 15 * Math.sin(2 * Math.PI * 0.4 * t); }
+  function cam(t) { var s = Math.floor((t - LAG) * FPS) / FPS; return s; }
+  function est(m, t) { var s = Math.max(0, cam(t)); return m === 'cam' ? head(s) : m === 'imu' ? head(t) + BIAS * t : head(s) + (head(t) - head(s)) + BIAS * (t - s); }
+  Course.demo('#demo-track', {
+    title: 'Camera, IMU and sensor fusion', plots: 2,
+    controls: [{ key: 'm', type: 'switch', label: 'Sensor in use', options: [['cam', 'camera'], ['imu', 'IMU'], ['both', 'sensor fusion']], value: 'cam' }, { key: 't', label: 'Time', min: 0, max: TT, step: 0.05, value: 2.5, unit: 's', fmt: function (v) { return v.toFixed(2); } }],
+    render: function (v, ui) {
+      var H = head(v.t), e = est(v.m, v.t) - H, k = 11, dx = 220 - H * k, ax = dx - e * k, pts = [], w = 0, t, G = '#1fd765';
+      for (t = 0; t <= TT + 1e-9; t += 0.01) { var q = est(v.m, t) - head(t); pts.push([t, q]); if (Math.abs(q) > w) w = Math.abs(q); }
+      ui.slot(0).innerHTML = '<svg viewBox="0 0 440 310" role="img" aria-label="View through the glasses: a door, and a green arrow that should point at it" style="width:100%;height:auto;display:block;border-radius:8px"><defs><clipPath id="tk"><rect width="440" height="310"/></clipPath></defs><g clip-path="url(#tk)"><rect width="440" height="310" fill="#d8cdbb"/><rect y="250" width="440" height="60" fill="#a98a68"/><g transform="translate(' + dx.toFixed(1) + ' 0)"><rect x="-190" y="80" width="80" height="60" fill="#bcd9ea" stroke="#f4f6f5" stroke-width="6"/><rect x="120" y="90" width="70" height="90" fill="#8fa88d" stroke="#f4f6f5" stroke-width="6"/><rect x="-38" y="100" width="76" height="150" fill="#7a5b3e"/><circle cx="24" cy="180" r="5" fill="#e2c26a"/></g><path transform="translate(' + ax.toFixed(1) + ' 0)" d="M0 94 l-24 -30 h13 v-34 h22 v34 h13z" fill="' + G + '" stroke="#0b5a2a" stroke-width="2"/></g></svg>';
+      ui.plot(1, { h: 310, legend: false, x: { label: 'time (s)', min: 0, max: TT }, y: { label: 'registration error (degrees)', min: -7, max: 7 }, series: [{ pts: pts, color: 1, width: 2.5 }], marks: [{ pt: [v.t, e], color: 'var(--ink)' }] });
+      ui.readout([['registration error', Math.abs(e).toFixed(2) + '°'], ['largest error in 8 s', w.toFixed(2) + '°']]);
+      ui.badge(w < 0.2 ? 'Registered' : v.m === 'cam' ? 'Error from latency' : 'Drift', w < 0.2 ? 'good' : 'bad');
+      ui.note('Simple model: the head swings 15° to each side. Camera: 30 images per second, each 40 ms old when it is used. Motion sensor: perfect except for a constant error of 0.8° per second. Below zero in the curve, the arrow is too far to the right. Values chosen to make the effect visible. Real systems combine the two with careful statistics.');
+    }
+  });
+})();
+</script>
+<p><b>What you see.</b> The camera has no drift, but it has <b>latency</b>: its error is largest when the head moves fastest. The motion sensor starts better, but it <b>drifts</b> and ends worse. Together they work: the camera says where you were, the motion sensor adds the turn since.</p>
+<p>This is called <b>inside-out tracking</b>, because the glasses look outwards. It is what replaced Sutherland's arm.</p>
+<details class="more extra"><summary>More: how often the sensors report, and the teeth in the curve</summary>
+<p>Cameras give only some tens of images per second. The curve has small teeth, because the arrow jumps back a little with each new camera frame. The IMU reports very often: with its help, one headset calculates a new position every millisecond [11].</p>
+</details>
+<div class="eq key" data-label="Remaining drift with sensor fusion" data-src="Derived below, for a steady drift">
+$$ \text{error} = b\,(t - t_c) $$
+<div class="where">$b$ drift in degrees per second · $t$ now · $t_c$ time of the last camera frame in use. $0.8 \times 0.073 = 0.06°$. Motion sensor alone, after 8 s: $0.8 \times 8 = 6.4°$</div>
+</div>
+<p><b>Where (A1.3) comes from.</b> How can two poor sensors make a good one? Each supplies the part that the other gets wrong. Assumed: the camera frame shows the old position exactly, and the drift is steady. Real sensors also have noise.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \varphi(t) = \varphi(t_c) + \Delta $$</div><div class="dw">The true direction of the head now is the direction in the last camera frame, plus the turn $\Delta$ since then.</div></div>
+<div class="dl"><div class="dm">$$ \text{camera: } \varphi(t_c) $$</div><div class="dw">Late, but correct for its own moment.</div></div>
+<div class="dl"><div class="dm">$$ \text{motion sensor: } \Delta + b\,(t - t_c) $$</div><div class="dw">It feels the turn at once, and adds $b$ degrees of drift in every second.</div></div>
+<div class="dl"><div class="dm">$$ \text{sum} - \varphi(t) = b\,(t - t_c) $$</div><div class="dw">Add the two reports and take the truth away. The turn cancels, however fast it was. Each new camera frame starts the drift again from zero.</div></div>
+</div>
+<p><b>Check it.</b> An image is 40 ms old when it arrives and serves for another 33.3 ms, so its age stays below 73.3 ms. The card gives at most <b>0.06°</b>. The demo adds the two reports at every moment for 8 s. Its largest error with "both" is also <b>0.06°</b>, and <b>6.40°</b> with the IMU alone. It uses the same simple sensors as the proof, so this checks the sum, not a real device.</p>
+<h3>Motion-to-photon latency and registration error</h3>
+<div class="eq key" data-label="Registration error from latency" data-src="Derived below; exact for a steady turn, an upper limit with the top speed">
+$$ \varepsilon = \omega\,\Delta t $$
+<div class="where">$\varepsilon$ registration error · $\omega$ angular speed of the head · $\Delta t$ motion-to-photon latency. A quick head turn is about 100° per second. With 12 ms the arrow is 1.2° from its place</div>
+</div>
+<p><b>Where (A1.4) comes from.</b> The arrow is drawn for the place where your head <i>was</i>. While the device works, the head goes on turning.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \text{error} = \varphi(t) - \varphi(t - \tau) $$</div><div class="dw">Where the head is, minus where it was one delay $\tau$ ago.</div></div>
+<div class="dl"><div class="dm">$$ \varphi(t) - \varphi(t - \tau) = \omega\,\tau $$</div><div class="dw">Speed $\omega$ is angle per time, so in the time $\tau$ a steady turn covers $\omega\tau$. If the speed changes, the error is never more than top speed times delay.</div></div>
+<div class="dl"><div class="dm">$$ \omega_{\max} = 2\pi \times 15° \times 0.4\,\tfrac{1}{\text{s}} = 37.7\,°/\text{s} $$</div><div class="dw">The head in the demo swings 15° to each side, 0.4 times per second. A swing is a turning wheel of radius 15° seen from the edge. Its top speed is that of the rim: one circumference per turn.</div></div>
+<div class="dl"><div class="dm">$$ 37.7\,°/\text{s} \times 0.0733\,\text{s} = 2.76° $$</div><div class="dw">The oldest camera frame in use is 40 ms + 33.3 ms = 73.3 ms old, as above. This is the upper limit.</div></div>
+</div>
+<p><b>Check it.</b> Set the demo to "camera". It subtracts the two head positions, 800 times, and its largest error is also <b>2.76°</b>. The limit is almost reached, because the head hardly changes its speed in 73 ms.</p>
+<p>In VR the whole scene is late together, and you see nothing real to compare it with. In AR the real door has no delay at all.</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 112" role="img" aria-label="Two bars: people noticed a latency of about 3 milliseconds against real things, and about 34 milliseconds in virtual reality.">
+  <text x="200" y="37" class="end">AR, against real things</text><rect x="214" y="18" width="36" height="28" style="fill:var(--c-opt);stroke:none"/><text x="260" y="37" class="t">about 3 ms</text>
+  <text x="200" y="85" class="end">VR, fully rendered</text><rect x="214" y="66" width="408" height="28" style="fill:var(--ink-3);stroke:none"/><text x="632" y="85" class="t">about 34 ms</text>
+</svg>
+<figcaption><b>Measured on a test bench, not with glasses:</b> the latency that people noticed, on average [12]. It is a limit of noticing, not of comfort.</figcaption>
+</figure>
+<p>Glasses normally need longer than 3 ms to measure, draw and light the display. So there is a trick: just before the rendered frame is shown, it is <b>shifted</b> (late-stage reprojection) to fit the newest head position [13].</p>
+<details class="more extra"><summary>More: what depth sensor, eye cameras and light sensor do</summary>
+<ul>
+  <li><b>Depth sensor:</b> measures the distance to walls and hands.</li>
+  <li><b>Eye cameras:</b> look inwards. They tell where you look, so you can choose something with your eyes, and the device can draw sharply only there [14].</li>
+  <li><b>Light sensor:</b> makes the image brighter in the sun and saves power indoors.</li>
+</ul>
+</details>
+</section>
+
+<section class="sec" id="compute">
+<h2>Placement of computer and battery</h2>
+<p class="lead">A processor and a battery add mass and heat: where can they go?</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 332" role="img" aria-label="Three devices, each from the front and worn on a head from the side, with computer and battery in orange: HoloLens 2 at the back of the head, Magic Leap 2 in a pack on a cable, Ray-Ban Display in the arms of the frame. The mass on the head falls from 566 to 260 to 69 grams.">
+  <text x="120" y="24" class="mid t">On the head</text><text x="120" y="44" class="mid s">HoloLens 2 [15]</text><g transform="translate(52.0 50) scale(.68)"><path d="M20 46C34 14 166 14 180 46L176 56C150 38 50 38 24 56Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M16 44C40 30 160 30 184 44C188 52 186 60 182 64C150 52 50 52 18 64C14 60 12 52 16 44Z" style="fill:#5d6878;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><circle cx="44" cy="48" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="62" cy="45" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="44" cy="48" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><circle cx="62" cy="45" r="3.6" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/></g><rect x="90" y="40" width="20" height="7" rx="3" style="fill:#0b0e12;stroke:#c3ccd8;stroke-width:1.5"/><path d="M22 63C54 53 146 53 178 63C180 82 174 100 160 106C146 111 128 110 120 102C112 94 108 86 100 86C92 86 88 94 80 102C72 110 54 111 40 106C26 100 20 82 22 63Z" style="fill:#7e93a8;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".45"/><path d="M44 70H82V94H44Z" style="fill:#9fd0ee;stroke:#cfe6f5;stroke-width:1" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".35"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M44 70H82V94H44Z" style="fill:#9fd0ee;stroke:#cfe6f5;stroke-width:1" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".35"/></g><path d="M28 68C40 64 56 62 70 61L50 106C34 104 27 86 28 68Z" style="fill:#ffffff;stroke:none;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".16"/></g><g transform="translate(32.0 146) scale(.86)"><path d="M72 146C74 128 60 118 52 102C36 74 42 22 96 16C134 12 152 36 151 58L163 82C165 87 160 89 156 90L156 99C158 105 154 108 153 112C152 124 140 125 124 123L123 146Z" style="fill:#aab3bf;stroke:#8d98a8;stroke-width:1.8" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".32"/><path d="M96 70C88 62 80 72 86 82C90 90 96 88 96 82" style="fill:none;stroke:#8d98a8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M152 40C120 34 74 40 44 56L46 68C76 52 120 48 152 54Z" style="fill:#5d6878;stroke:#39424f;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M50 42C36 44 28 54 30 68C32 80 40 86 52 84C46 72 45 56 50 42Z" style="fill:#dd8b3a;stroke:#39424f;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M144 32C160 30 174 38 176 52L174 58H146Z" style="fill:#5d6878;stroke:#39424f;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M160 58H176C180 70 178 84 172 90C166 90 164 78 160 70Z" style="fill:#7fb4d8;stroke:#39424f;stroke-width:1.8" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".6"/></g><text x="120" y="300" class="mid t">566 g</text><text x="120" y="320" class="mid s">trade-off: mass and heat on the head</text>
+  <text x="360" y="24" class="mid t">In a pack, on a cable</text><text x="360" y="44" class="mid s">Magic Leap 2 [8]</text><g transform="translate(292.0 50) scale(.68)"><path d="M172 60C188 70 186 96 190 128" style="fill:none;stroke:#c3ccd8;stroke-width:4" stroke-linejoin="round" stroke-linecap="round" /><path d="M172 60C188 70 186 96 190 128" style="fill:none;stroke:#39424f;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M20 46L6 50V72L22 78Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><path d="M20 46L6 50V72L22 78Z" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /></g><path d="M20 42C48 28 152 28 180 42C186 50 186 62 178 74C170 98 126 104 112 80C108 74 92 74 88 80C74 104 30 98 22 74C14 62 14 50 20 42Z" style="fill:#8d98a8;stroke:#c3ccd8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><circle cx="57" cy="68" r="26" style="fill:#39424f;stroke:#c3ccd8;stroke-width:2"/><circle cx="57" cy="68" r="22" style="fill:#2a3644;stroke:#5d6878;stroke-width:1"/><path d="M42 60A17 17 0 0 1 58 51" style="fill:none;stroke:#ffffff;stroke-width:3" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".45"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="57" cy="68" r="26" style="fill:#39424f;stroke:#c3ccd8;stroke-width:2"/><circle cx="57" cy="68" r="22" style="fill:#2a3644;stroke:#5d6878;stroke-width:1"/><path d="M42 60A17 17 0 0 1 58 51" style="fill:none;stroke:#ffffff;stroke-width:3" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".45"/></g><rect x="88" y="38" width="24" height="24" rx="5" style="fill:#0b0e12;stroke:#5d6878;stroke-width:1.5"/><circle cx="94.5" cy="45" r="3.4" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="94.5" cy="45" r="3.4" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1"/></g><path d="M88 52H112M100 52V62" style="fill:none;stroke:#5d6878;stroke-width:1" stroke-linejoin="round" stroke-linecap="round" /></g><g transform="translate(272.0 146) scale(.86)"><path d="M72 146C74 128 60 118 52 102C36 74 42 22 96 16C134 12 152 36 151 58L163 82C165 87 160 89 156 90L156 99C158 105 154 108 153 112C152 124 140 125 124 123L123 146Z" style="fill:#aab3bf;stroke:#8d98a8;stroke-width:1.8" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".32"/><path d="M96 70C88 62 80 72 86 82C90 90 96 88 96 82" style="fill:none;stroke:#8d98a8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M156 58C120 54 80 58 44 66" style="fill:none;stroke:#39424f;stroke-width:9" stroke-linejoin="round" stroke-linecap="round" /><path d="M156 58C120 54 80 58 44 66" style="fill:none;stroke:#8d98a8;stroke-width:6" stroke-linejoin="round" stroke-linecap="round" /><path d="M44 66C22 74 34 96 22 104" style="fill:none;stroke:#39424f;stroke-width:4" stroke-linejoin="round" stroke-linecap="round" /><path d="M150 48C164 46 176 50 177 62C178 76 172 86 162 86C158 78 152 72 150 66Z" style="fill:#8d98a8;stroke:#39424f;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M168 54C173 60 173 72 167 80" style="fill:none;stroke:#26313f;stroke-width:4" stroke-linejoin="round" stroke-linecap="round" /><rect x="2" y="102" width="40" height="46" rx="13" style="fill:#dd8b3a;stroke:#39424f;stroke-width:2"/><path d="M13 111H31" style="fill:none;stroke:#39424f;stroke-width:2.5" stroke-linejoin="round" stroke-linecap="round" /><circle cx="22" cy="129" r="7" style="fill:none;stroke:#39424f;stroke-width:1.6"/></g><text x="360" y="300" class="mid t">260 g, and 420 g in the pack</text><text x="360" y="320" class="mid s">trade-off: a cable</text>
+  <text x="600" y="24" class="mid t">In the frame, with less computing</text><text x="600" y="44" class="mid s">Ray-Ban Display [10]</text><g transform="translate(532.0 50) scale(.68)"><path d="M20 42L8 46V60L20 62Z" style="fill:#161b22;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /><g transform="matrix(-1 0 0 1 200 0)"><path d="M20 42L8 46V60L20 62Z" style="fill:#161b22;stroke:#c3ccd8;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /></g><path d="M16 38C40 33 78 34 90 42C96 45 104 45 110 42C122 34 160 33 184 38C188 46 186 56 182 62C178 90 166 100 144 100C120 100 112 86 109 68C107 60 93 60 91 68C88 86 80 100 56 100C34 100 22 90 18 62C14 56 12 46 16 38Z" style="fill:#161b22;stroke:#c3ccd8;stroke-width:2.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M31 51C46 47 72 48 82 53C84 68 78 90 56 90C38 90 32 78 31 51Z" style="fill:#a9c6da;stroke:#8d98a8;stroke-width:1.2" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".5"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M31 51C46 47 72 48 82 53C84 68 78 90 56 90C38 90 32 78 31 51Z" style="fill:#a9c6da;stroke:#8d98a8;stroke-width:1.2" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".5"/></g><circle cx="24" cy="46" r="4.6" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.4"/><circle cx="24" cy="46" r="2" style="fill:#0b0e12;stroke:none;stroke-width:1.5"/><g transform="matrix(-1 0 0 1 200 0)"><circle cx="24" cy="46" r="4.6" style="fill:#39424f;stroke:#c3ccd8;stroke-width:1.4"/><circle cx="24" cy="46" r="2" style="fill:#0b0e12;stroke:none;stroke-width:1.5"/></g><rect x="40" y="68" width="15" height="15" rx="2" style="fill:#56d39b;stroke:#d6fff0;stroke-width:1"/></g><g transform="translate(512.0 146) scale(.86)"><path d="M72 146C74 128 60 118 52 102C36 74 42 22 96 16C134 12 152 36 151 58L163 82C165 87 160 89 156 90L156 99C158 105 154 108 153 112C152 124 140 125 124 123L123 146Z" style="fill:#aab3bf;stroke:#8d98a8;stroke-width:1.8" stroke-linejoin="round" stroke-linecap="round" fill-opacity=".32"/><path d="M96 70C88 62 80 72 86 82C90 90 96 88 96 82" style="fill:none;stroke:#8d98a8;stroke-width:2" stroke-linejoin="round" stroke-linecap="round" /><path d="M162 57L98 60C90 61 88 70 86 80" style="fill:none;stroke:#161b22;stroke-width:9" stroke-linejoin="round" stroke-linecap="round" /><path d="M150 57.6L108 59.6" style="fill:none;stroke:#dd8b3a;stroke-width:5" stroke-linejoin="round" stroke-linecap="round" /><path d="M158 50H166C168 60 167 72 164 80H160C158 70 157 60 158 50Z" style="fill:#161b22;stroke:#39424f;stroke-width:1.5" stroke-linejoin="round" stroke-linecap="round" /></g><text x="600" y="300" class="mid t">69 g</text><text x="600" y="320" class="mid s">trade-off: small FOV, one eye</text>
+  <line class="dim" x1="240" y1="14" x2="240" y2="324"/><line class="dim" x1="480" y1="14" x2="480" y2="324"/>
+</svg>
+<figcaption><b>Top: the device from the front. Below: worn, from the side.</b> Orange: computer and battery. HoloLens 2 has its computing parts at the back of the head [20]. In the Ray-Ban Display, the battery is in the left arm and the processor in the right arm [21]. Our own drawings, shapes simplified, not to scale.</figcaption>
+</figure>
+<p>Light glasses have <b>very little power left for the display</b>. If the waveguide delivers half as much light, the display must send out twice as much for the same nits, and the battery pays. That is why efficiency comes back in almost every chapter.</p>
+<details class="more extra"><summary>More: why a video headset stays heavy</summary>
+<p>The video headset has no easy way out. Apple's needs 12 cameras and a second chip only for the sensors [9].</p>
+</details>
+</section>
+
+<div class="design"><b class="h">Design project · step 1: which kind of device?</b>
+<p>We design navigation glasses that must be safe on the street.</p>
+<ul>
+<li><b>Optical see-through.</b> If the battery is empty, the wearer must still see the traffic.</li>
+<li><b>A camera and a motion sensor.</b> The arrow lies on the street, so we need tracking.</li>
+<li><b>Bright green on nothing.</b> Black is transparent, so arrows and text get no dark background.</li>
+</ul>
+</div>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Someone sends you a design with white text in a black box for AR glasses. What will the wearer see?</summary><p>White text without a box. Black means "add no light", so the world shows through.</p></details>
+<details><summary>A headset is advertised as "see-through". Which one question tells you what it is?</summary><p>Does light from the room reach the eye, or only a video of it? Or shorter: what do you see when the battery is empty?</p></details>
+<details><summary>Glasses add 500 nits to a wall. The wall reaches the eye with 500 nits. What is the contrast, and what is it outdoors in front of 5000 nits?</summary><p>$1 + 500/500 = 2$, so 2 : 1. Outdoors $1 + 500/5000 = 1.1$. The image is almost gone.</p></details>
+<details><summary>Why is the motion sensor alone not enough to hold an arrow on a door?</summary><p>It feels only changes. Small errors add up, and the arrow drifts away. The camera brings it back.</p></details>
+<details><summary>Your head turns at 50° per second and the device is 20 ms late. How far is the arrow from its place?</summary><p>$50 \times 0.02 = 1°$. That is about the width of your little finger at arm's length.</p></details>
+<details><summary>Why did the image become smaller again in 2025?</summary><p>The goal changed. For short messages a small image is enough, and it allows glasses of normal size.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<p>The demos and drawings were made for this course. Products are examples; all values are from the public pages below.</p>
+<ol>
+  <li>I. E. Sutherland, "A head-mounted three-dimensional display", Part II of the final report <i>Hardware for a Three-Dimensional Display</i>, Harvard University (August 1968), <a href="https://archive.computerhistory.org/resources/access/text/2017/04/102726905-05-01-acc.pdf">Computer History Museum</a>.</li>
+  <li>T. P. Caudell and D. W. Mizell, "Augmented reality: an application of heads-up display technology to manual manufacturing processes", <i>Proc. 25th Hawaii Int. Conf. on System Sciences</i>, vol. 2, 659–669 (1992), <a href="https://www.mona.uwi.edu/halls/sites/default/files/halls/00183317.pdf">PDF</a>.</li>
+  <li>I. Thomson, <i>The Register</i> (17 April 2013), <a href="https://www.theregister.co.uk/2013/04/17/google_project_glass_api_developers/">article</a>; optics: Wikipedia, <a href="https://en.wikipedia.org/wiki/Google_Glass">Google Glass</a>, section on the display. Further reading: B. Kress, <a href="https://www.sid.org/Portals/sid/BA%20Chapter/PDF%20and%20Images/BA_SID_Pres_Kress_0430214.pdf">slides for SID Bay Area</a> (30 April 2014).</li>
+  <li>S. Dent, <i>Engadget</i> (6 January 2016), <a href="https://www.engadget.com/2016-01-06-the-oculus-rift-costs-599-and-ships-in-march.html">article</a>. First deliveries were planned for 28 March 2016.</li>
+  <li>HoloLens: shipping from 30 March 2016, <a href="https://www.pcworld.com/article/420314/hololens-is-here-microsoft-begins-shipping-hardware-to-developers.html">PCWorld</a>; waveguides, <a href="http://web.archive.org/web/20210131164608/https://docs.microsoft.com/en-us/hololens/hololens1-hardware">Microsoft</a>; field of view, <a href="https://www.wired.com/story/microsoft-hololens-2-headset/">Wired</a>.</li>
+  <li>A. Robertson, <i>The Verge</i> (8 August 2018), <a href="https://www.theverge.com/2018/8/8/17662040/magic-leap-one-creator-edition-preview-mixed-reality-glasses-launch">article</a>; stack of waveguides: iFixit, <a href="https://www.ifixit.com/Teardown/Magic+Leap+One+Teardown/112245">teardown</a> (six layers); three colours for each of two focus distances: <a href="https://www.uploadvr.com/magic-leap-one-half-dome-common-differences/">UploadVR</a> (27 August 2018), which quotes iFixit; 40° × 30°, 50° diagonal: <a href="https://roadtovr.com/report-magic-leap-ones-field-view-detailed-developer-documentation/">Road to VR</a>; weights: <a href="https://vrarwiki.com/wiki/Magic_Leap_1">VR &amp; AR Wiki</a> (a teardown by TechInsights measured more: 829 g for both parts).</li>
+  <li>HoloLens 2: <a href="https://www.theverge.com/2019/2/24/18235460/microsoft-hololens-2-price-specs-mixed-reality-ar-vr-business-work-features-mwc-2019">The Verge</a> (24 February 2019), laser scanning; <a href="https://www.wired.com/story/microsoft-hololens-2-headset/">Wired</a>, 52° diagonal.</li>
+  <li>Magic Leap 2 product specification 6.2 (2025), <a href="https://www.magicleap.care/hc/en-us/article_attachments/33734272340493">PDF</a>, the maker's public document; on sale from 30 September 2022, <a href="https://sdtimes.com/software-development/magic-leap-2-now-available">SD Times</a>.</li>
+  <li>Apple Vision Pro (M5), technical specifications, <a href="https://www.apple.com/apple-vision-pro/specs/">Apple</a>. The first model weighs 600 to 650 g, <a href="https://support.apple.com/en-us/117810">Apple Support</a>.</li>
+  <li>Meta Ray-Ban Display: <a href="https://about.fb.com/news/2025/09/meta-ray-ban-display-ai-glasses-emg-wristband/">Meta</a> (September 2025); image size and weight, <a href="https://www.uploadvr.com/meta-ray-ban-display-review/">UploadVR</a>.</li>
+  <li>"Powered by AI: Oculus Insight", <a href="https://ai.meta.com/blog/powered-by-ai-oculus-insight/">Meta AI</a> (22 August 2019).</li>
+  <li>E. Penner et al., "Perceptual requirements for low-latency head-mounted displays", arXiv:2603.15796 (2026), <a href="https://arxiv.org/pdf/2603.15796">PDF</a>. Preprint; 30 people. The VR value is for the 25 who could notice the delay.</li>
+  <li>M. Antonov, "Asynchronous timewarp examined", <a href="https://developers.meta.com/horizon/blog/asynchronous-timewarp-examined/">Oculus developer blog</a> (2 March 2015).</li>
+  <li>"Eye tracking overview", <a href="https://learn.microsoft.com/en-us/windows/mixed-reality/design/eye-tracking">Microsoft Learn</a>; "Eye tracked foveated rendering", <a href="https://developers.meta.com/horizon/documentation/unity/unity-eye-tracked-foveated-rendering/">Meta</a>.</li>
+  <li>HoloLens 2 hardware, <a href="https://learn.microsoft.com/en-us/hololens/hololens2-hardware">Microsoft Learn</a>.</li>
+  <li>Varjo, "Varjo's XR-1 Developer Edition now available and shipping", press release (2 December 2019), <a href="https://www.aviationpros.com/education-training/simulator-training/press-release/21116577/varjo-technologies-varjos-xr-1-developer-edition-now-available-and-shipping">AviationPros</a>; the cameras for the view of the room: S. Hayden, <a href="https://roadtovr.com/varjo-launches-10000-xr-1-dev-edition-headset-combining-vr-ar-single-package/">Road to VR</a> (3 December 2019).</li>
+  <li>P. Milgram and F. Kishino, "A taxonomy of mixed reality visual displays", <i>IEICE Trans. Inf. Syst.</i> E77-D(12) (1994), <a href="https://www.alice.id.tue.nl/references/milgram-kishino-1994.pdf">PDF</a>.</li>
+  <li>Further reading: J. P. Rolland and H. Fuchs, "Optical versus video see-through head-mounted displays in medical visualization", <i>Presence</i> 9(3), 287–309 (2000), <a href="https://doi.org/10.1162/105474600566808">doi:10.1162/105474600566808</a>. Read in the abstract.</li>
+  <li>XREAL, One series specifications, <a href="https://tutorials.xreal.com/docs/glasses/one-series/spec/">xreal.com</a>; birdbath: <a href="https://www.tomshardware.com/peripherals/wearable-tech/hands-on-xreal-one-series-ar-glasses-announced-with-custom-x1-spatial-chip-more-customization-and-wider-fov">Tom's Hardware</a>; first shown at CES 2019: K. Guttag, <a href="https://kguttag.com/2019/01/29/ces-2019-nreal/">KGOnTech</a>.</li>
+  <li>HoloLens 2, position of the computing parts: <a href="https://pureinfotech.com/microsoft-hololens-2-tech-specs/">Pureinfotech</a>.</li>
+  <li>Meta Ray-Ban Display, battery and processor: <a href="https://www.ifixit.com/News/113543/theres-groundbreaking-waveguide-tech-inside-metas-800-ar-glasses-but-dont-count-on-fixing-them">iFixit teardown</a>.</li>
+</ol>
+</section>
+</main>
+<a href="../../../education.html" style="position:fixed;left:12px;bottom:12px;z-index:999;background:#0b1430;color:#ffb238;padding:6px 12px;border-radius:18px;font:14px sans-serif;text-decoration:none">← LEVSIM</a>
+</body>
+</html>

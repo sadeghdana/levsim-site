@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Waveguides &amp; Displays</title>
+<link rel="stylesheet" href="assets/course.css">
+<script src="assets/chapters.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/ready.js"></script>
+</head>
+<body data-page="index">
+<main>
+<div class="hero"><h1>AR Waveguides &amp; Displays</h1><p>From a tiny display to a moving eye. Live demos and short videos first, with every equation derived or sourced.</p></div>
+<div id="ar-parts"></div>
+</main>
+<style>
+#ar-parts .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;font-family:var(--font-ui)}
+#ar-parts{font-family:var(--font-ui)} #ar-parts h2.course{font-size:22px;margin:30px 0 2px} #ar-parts p.ask{font-size:15px;margin:0 0 12px}
+#ar-parts section{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 18px}
+#ar-parts section h2{font-size:18px;margin:0 0 4px} #ar-parts p{font-size:14px;color:var(--ink-2);margin:0 0 8px}
+#ar-parts ul{list-style:none;margin:0;padding:0;font-size:14.5px} #ar-parts li{padding:3px 0} #ar-parts .plan{color:var(--ink-3)}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var host = document.getElementById('ar-parts');
+  window.COURSE.groups.forEach(function (g) {
+    var ps = window.COURSE.parts.filter(function (p) { return g.parts.indexOf(p.id) >= 0; }), t = document.createElement('h2'), q = document.createElement('p'), grid = document.createElement('div');
+    t.className = 'course'; t.textContent = g.title; q.className = 'ask'; q.textContent = g.ask; grid.className = 'grid'; host.append(t, q, grid);
+    ps.forEach(function (p) {
+    var s = document.createElement('section'), h = document.createElement('h2'), b = document.createElement('p'), u = document.createElement('ul');
+    h.textContent = p.id + ' · ' + p.title; b.textContent = p.blurb;
+    p.chapters.forEach(function (c) { var li = document.createElement('li'), ok = Course.isReady(c.id), e = document.createElement(ok ? 'a' : 'span'); e.textContent = c.id + ' ' + c.title + (ok ? '' : ' (coming soon)'); if (ok) e.href = 'chapters/' + c.file; else e.className = 'plan'; li.appendChild(e); u.appendChild(li); });
+    s.append(h, b, u); grid.appendChild(s);
+    });
+  });
+});
+</script>
+<a href="../../education.html" style="position:fixed;left:12px;bottom:12px;z-index:999;background:#0b1430;color:#ffb238;padding:6px 12px;border-radius:18px;font:14px sans-serif;text-decoration:none">← LEVSIM</a>
+</body>
+</html>

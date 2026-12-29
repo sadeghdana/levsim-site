@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEVSIM: free courses in AR and silicon photonics</title>
+<meta name="description" content="Free, open-to-everyone courses on augmented reality waveguides and silicon photonics, with live demos and sourced equations.">
+<link rel="icon" href="logo-mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<header class="wrap"><a class="brand" href="index.html"><img src="logo-mark.svg" alt="" width="45" height="36"><span>LEV<b>SIM</b></span></a><nav><a href="index.html" aria-current=page>Home</a><a href="education.html">Education</a><a href="about.html">About</a><a href="services.html">Services</a></nav></header>
+<section class="stage">
+<canvas id="chip" aria-hidden="true"></canvas>
+<div id="glasses" aria-hidden="true"></div>
+<div class="over wrap">
+<img class="rise" style="--d:.2s" src="logo-mark.svg" alt="" width="90" height="72">
+<h1 class="rise" style="--d:.7s">Learn <em>Silicon Photonics</em> and <em>Augmented Reality</em>, free.</h1>
+<p class="rise" style="--d:1.5s">Step-by-step courses with videos, live demos, lecture notes and slides.</p>
+<div class="tiles">
+<a class="tile sip rise" style="--d:2.3s" href="education.html#sip"><b>Silicon photonics (PIC)</b><span>Videos, live demos and notes</span></a>
+<a class="tile ar rise" style="--d:2.8s" href="education.html#ar"><b>Augmented reality</b><span>Waveguides and displays</span></a>
+<a class="tile sip rise" style="--d:3.3s" href="services.html"><b>Services</b><span>PIC, AR, metasurfaces and RF</span></a>
+</div>
+<button id="pause" type="button">Pause animation</button>
+</div>
+</section>
+<main class="wrap">
+<section class="lab" aria-label="Live demo">
+<h2>Try it: control the wavefront: phase, amplitude, polarization, color and more</h2>
+<div class="tabs"><button data-mode="rf">1 · Antennas, microwave and RF</button><button data-mode="meta">2 · Metasurfaces</button><button data-mode="sip">3 · Silicon photonics</button><button data-mode="ar">4 · Augmented reality</button></div>
+<div class="tabs sub" id="modes"></div>
+<canvas id="cv" width="880" height="360">A live drawing of light being steered, filtered or guided.</canvas>
+<p class="out" id="out" aria-live="polite"></p>
+<div id="sliders"></div>
+<p class="eq" id="eq"></p>
+<p id="note"></p>
+</section>
+</main>
+<script src="demo.js"></script>
+<footer class="wrap">© 2026 LEVSIM · <a href="https://www.youtube.com/@levsimmedia">YouTube</a> · <a href="https://scholar.google.com/citations?user=vVDpiT0AAAAJ&amp;hl=en">Google Scholar</a> · <a href="https://www.linkedin.com/in/msfdana/">LinkedIn</a> · <a href="https://github.com/sadeghdana">GitHub</a> · <a href="mailto:levsim.info@gmail.com">levsim.info@gmail.com</a> · media: <a href="mailto:levsim.media@gmail.com">levsim.media@gmail.com</a><br>Free to read, no account, no analytics.</footer>
+<script src="courses/ar/assets/vendor/three-0.149.min.js"></script>
+<script src="courses/ar/assets/glasses3d.js"></script>
+<script src="hero.js"></script>
+</body>
+</html>

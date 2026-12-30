@@ -243,7 +243,7 @@
     return '<svg viewBox="0 0 640 286" role="img" aria-label="The lenses from the side, with the light of the mountains and of the arrow" style="width:100%;height:auto;display:block;margin-top:8px">' + o + T(420, 276, 'plate', 'middle') + T(606, 276, 'eye', 'middle') + '</svg>';
   }
   Course.demo('#demo-lens', {
-    title: 'What the wearer sees, and why',
+    title: 'What the user sees, and why',
     controls: [
       { key: 'rx', label: 'Prescription', min: -6, max: 3, step: 0.25, value: -3, unit: 'D', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(2).replace('-', '−'); } },
       { key: 'corr', type: 'toggle', label: 'Correction lens', value: true },
@@ -334,7 +334,7 @@ $$ P_{\text{eye}} = -\frac{1}{d},\quad P_{\text{world}} = +\frac{1}{d},\quad P_{
 <details><summary>Why does the projector not sit in front of the eye?</summary><p>It would block the view of the world. The combiner lets it sit at the side.</p></details>
 <details><summary>Someone has a prescription of −3 D and wears AR glasses without correction. How strong is the blur of an image at infinity, for a 4 mm pupil?</summary><p>The blur angle is pupil times focus error (proven in <a data-ch-link="A8" data-hash="#two-jobs"></a>): $0.004 \times 3 = 0.012$ rad, or 41 minutes of arc. That is more than a whole letter of 0.5°, so the text can not be read.</p></details>
 <details><summary>Why can the correction not go on the world side of the waveguide?</summary><p>The light of the virtual image starts in the waveguide and never passes the world-side lens. Only the world would be corrected.</p></details>
-<details><summary>You want the image at 1 m. Which two lenses do you need, for a wearer with −2 D?</summary><p>World side: +1 D. Eye side: −1 D for the distance and −2 D for the prescription, together −3 D.</p></details>
+<details><summary>You want the image at 1 m. Which two lenses do you need, for a user with −2 D?</summary><p>World side: +1 D. Eye side: −1 D for the distance and −2 D for the prescription, together −3 D.</p></details>
 <details><summary>Does a push-pull pair make the virtual image look three-dimensional?</summary><p>No. It places the whole image at one focus distance. Depth between objects comes from showing a slightly different image to each eye. When that distance and the focus distance disagree, viewers can get tired [2].</p></details>
 </section>
 

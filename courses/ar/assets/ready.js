@@ -1,1 +1,1 @@
-window.COURSE_READY = ["A0", "A1"];
+window.COURSE_READY = ["A0", "A1", "A2"];

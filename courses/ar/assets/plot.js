@@ -558,7 +558,7 @@
       });
     }
     H('span', '', row, 'Take it with you:');
-    [['Data', csv], ['Picture', png]].forEach(function (q) { var b = H('button', '', row, q[0]); b.type = 'button'; b.addEventListener('click', function () { if (q[1] === csv) save(base + '.csv', new Blob([csv()], { type: 'text/csv' })); else png(); }); });
+    [['Data', csv], ['Image', png]].forEach(function (q) { var b = H('button', '', row, q[0]); b.type = 'button'; b.addEventListener('click', function () { if (q[1] === csv) save(base + '.csv', new Blob([csv()], { type: 'text/csv' })); else png(); }); });
     host.__csv = csv;
   }
 

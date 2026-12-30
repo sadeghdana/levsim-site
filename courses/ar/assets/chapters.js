@@ -73,10 +73,11 @@ window.COURSE = {
      "id": "A2",
      "file": "A2-eye-fov-eyebox.html",
      "title": "The eye, pupils, field of view and eyebox",
+     "sub": "Three pupils and how they overlap. Why the eyebox must fit every face and every fit of the glasses, not one eye. Eye relief and pixels per degree.",
+     "mins": 45,
      "pre": [
       "A1"
-     ],
-     "sub": "Coming soon."
+     ]
     },
     {
      "id": "A3",
@@ -255,7 +256,7 @@ window.COURSE = {
     {
      "id": "C6",
      "file": "C6-two-eyes.html",
-     "title": "Two eyes, one picture",
+     "title": "Two eyes, one image",
      "pre": [
       "A8",
       "C3",
@@ -517,7 +518,7 @@ window.COURSE = {
     {
      "id": "H6",
      "file": "H6-what-the-wearer-sees.html",
-     "title": "What the wearer sees: a picture simulator",
+     "title": "What the user sees: an image simulator",
      "pre": [
       "H3",
       "E9",

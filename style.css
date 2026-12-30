@@ -95,3 +95,8 @@ main>img{display:block;max-width:640px;width:100%;height:auto}
 .unit details{margin:14px 0}.unit summary{cursor:pointer;color:var(--c)}
 ul.plan{list-style:none;padding:0;columns:2 300px;column-gap:28px}
 ul.plan li{break-inside:avoid;padding:3px 0;opacity:.85}ul.plan span{display:inline-block;min-width:2.6em;color:var(--c)}
+.subjects a{padding:0 0 10px;overflow:hidden;background:#0b1430}
+.subjects a img{display:block;width:100%;aspect-ratio:5/2;object-fit:cover;margin-bottom:8px;opacity:.75;transition:opacity .2s}
+.subjects a.on img,.subjects a:hover img{opacity:1}
+.subjects a.on{box-shadow:0 0 0 2px var(--c)}
+.subjects a b,.subjects a span{margin-left:14px}.subjects a span{margin-left:0}

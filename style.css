@@ -71,3 +71,26 @@ main>img{display:block;max-width:640px;width:100%;height:auto}
 #glasses canvas{cursor:default!important}
 @media (min-width:901px){.stage .over>*{max-width:46vw}.stage h1{font-size:clamp(30px,3.7vw,60px)}.stage .tiles{grid-template-columns:1fr}.stage .tile{max-width:380px;padding:9px 16px}}
 @media (max-width:900px){#glasses{width:110vw;right:-8%;top:4%;opacity:.3}#chip{opacity:.35}}
+
+/* education: subject > course > episode, the same for both subjects */
+.subject,.subjects .sip,.subjects .ar{--c:#35d6c4}
+.subject.ar,.subjects .ar{--c:#ffb238}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
+.subjects a{display:block;padding:16px 18px;border-radius:12px;border:1px solid var(--c);text-decoration:none;color:inherit}
+.subjects a b{display:block;font-size:1.2rem}.subjects a span{color:var(--c)}
+.subject{margin-top:44px;scroll-margin-top:16px}
+.subject>h2{border-left:5px solid var(--c);padding-left:12px}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.course{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;border:1px solid var(--c);text-decoration:none;color:inherit}
+.course.soon{border-style:dashed;opacity:.78}
+.course b{flex:1;line-height:1.3}
+.num{color:var(--c);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.state{font-size:.85rem;opacity:.85}
+.unit{margin-top:34px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);scroll-margin-top:16px}
+.unit h3 .num{display:block}
+.ask{opacity:.8;margin-top:-6px}
+.unit .lesson h3{margin-top:0}
+.unit details{margin:14px 0}.unit summary{cursor:pointer;color:var(--c)}
+ul.plan{list-style:none;padding:0;columns:2 300px;column-gap:28px}
+ul.plan li{break-inside:avoid;padding:3px 0;opacity:.85}ul.plan span{display:inline-block;min-width:2.6em;color:var(--c)}

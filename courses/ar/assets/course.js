@@ -20,10 +20,16 @@
   /* ---------- manifest helpers ---------- */
   var flat = [];
   DATA.parts.forEach(function (p) { p.chapters.forEach(function (c) { c.part = p; flat.push(c); }); });
+  /* the reference (all courses) or one course on its own: ...html?course=2. The links on the page carry it on; a page that is not in that course shows the reference */
+  var GROUPS = DATA.groups || [], CUR = 0;
+  try { CUR = +new URLSearchParams(location.search).get('course') || 0; } catch (e) { }
+  var here = (/\/chapters\/([A-Z])\d+-/.exec(location.pathname) || [])[1]; if (!GROUPS[CUR - 1] || (here && GROUPS[CUR - 1].parts.indexOf(here) < 0)) CUR = 0;
+  C.course = CUR; C.inCourse = function (p) { return !CUR || GROUPS[CUR - 1].parts.indexOf(p.id) >= 0; };
+  C.courseUrl = function (n) { return ROOT + 'index.html' + (n ? '?course=' + n : ''); };
   C.chapters = function () { return flat; };
   C.chapter = function (id) { for (var i = 0; i < flat.length; i++) if (flat[i].id === id) return flat[i]; return (DATA.external && DATA.external[id]) || null; };   // external: a chapter of the reference that is not part of this short course
   C.url = function (rel) { return ROOT + rel; };
-  C.chUrl = function (c) { return (c.ext ? new URL(DATA.refRoot, ROOT).href : ROOT) + 'chapters/' + c.file; };
+  C.chUrl = function (c) { return (c.ext ? new URL(DATA.refRoot, ROOT).href : ROOT) + 'chapters/' + c.file + (CUR && c.part && C.inCourse(c.part) ? '?course=' + CUR : ''); };
   /* lecture numbers: in a course every chapter is lecture n of that course */
   // a chapter of 2 h or more is taught as several lectures of about 1.5 h (tools/lectures.py): lec = its first, lecN = how many
   C.lecNum = function (c) { return c && c.lec ? (c.lecN > 1 ? c.lec + '–' + (c.lec + c.lecN - 1) : '' + c.lec) : ''; };
@@ -215,7 +221,7 @@
     try { var q0 = new URLSearchParams(location.search).get('q'); if (q0) { inp.value = q0; need(run); } } catch (e) { }
     H('span', 'spacer', bar);
     var nav = H('nav', '', bar);
-    nav.innerHTML = (DATA.hub ? '<a href="' + new URL(DATA.hub, ROOT).href + '" onclick="this.href=this.href.split(\'?\')[0]+\'?theme=\'+(document.documentElement.getAttribute(\'data-theme\')||(matchMedia(\'(prefers-color-scheme: dark)\').matches?\'dark\':\'light\'))">All courses</a>' : '') + '<a href="' + ROOT + 'index.html">Course map</a><a href="' + ROOT + 'glossary.html">Glossary</a>' + (DATA.noPlan ? '' : '') + '';
+    nav.innerHTML = (DATA.hub ? '<a href="' + new URL(DATA.hub, ROOT).href + '" onclick="this.href=this.href.split(\'?\')[0]+\'?theme=\'+(document.documentElement.getAttribute(\'data-theme\')||(matchMedia(\'(prefers-color-scheme: dark)\').matches?\'dark\':\'light\'))">All courses</a>' : '') + '<a href="' + C.courseUrl(CUR) + '">Course map</a><a href="' + ROOT + 'glossary.html">Glossary</a>' + (DATA.noPlan ? '' : '') + '';
     var zb = H('button', 'icon-btn zoom-ind', bar, ''); zb.title = 'Page zoom for every chapter: Cmd/Ctrl + and −. Click to reset to 100 %';
     zb.onclick = function () { setZoom(1, true); };
     var toast = H('div', 'zoom-toast', document.body), toastT = null;
@@ -239,7 +245,11 @@
         a.href = C.url(k.url.split('/').map(encodeURIComponent).join('/'));
       });
     }
-    DATA.parts.forEach(function (p) {
+    if (GROUPS.length) {
+      var sw = H('nav', 'course-switch', sb, '<div class="cs-head">Courses</div>'), size = function (g) { return flat.filter(function (c) { return !g || g.parts.indexOf(c.part.id) >= 0; }).length + ' chapters'; };
+      [null].concat(GROUPS).forEach(function (g, n) { var a = H('a', 'cs-link' + (n === CUR ? ' cur' : ''), sw, '<span>' + (g ? esc(g.title) : 'Reference · all courses') + '</span><small>' + size(g) + '</small>'); a.href = C.courseUrl(n); });
+    }
+    DATA.parts.filter(C.inCourse).forEach(function (p) {
       var d = H('details', 'part', sb); if (!cur || cur.part === p) d.open = true;
       var nd = p.chapters.filter(function (c) { return C.isDone(c.id); }).length;
       H('summary', '', d, '<span class="pid">' + p.id + '</span>' + esc(p.title) + '<span class="cnt">' + nd + '/' + p.chapters.length + '</span>');
@@ -250,12 +260,12 @@
         H('span', 'prog', a, C.ring(c.id, 15));
       });
     });
-    var curEl = sb.querySelector('.cur'); if (curEl) curEl.scrollIntoView({ block: 'center' });
+    var curEl = sb.querySelector('.ch-link.cur'); if (curEl) curEl.scrollIntoView({ block: 'center' });
   }
   function markPlanned() {
     document.querySelectorAll('[data-ch]').forEach(function (a) { if (!C.isReady(a.getAttribute('data-ch'))) { a.classList.add('planned'); a.title = 'Coming soon'; } });
     /* a chapter that is not there yet (in the public copy: not published yet) is named, but is not a link */
-    document.querySelectorAll('a[href]').forEach(function (a) { var m = /\/chapters\/([A-L]\d+)-[^\/]*$/.exec(a.href.split('#')[0]); if (m && a.href.indexOf(ROOT) === 0 && !C.isReady(m[1])) { a.removeAttribute('href'); a.classList.add('soon'); a.title = 'Coming soon'; } });
+    document.querySelectorAll('a[href]').forEach(function (a) { if (typeof a.href !== 'string') return; var m = /\/chapters\/([A-L]\d+)-[^\/]*$/.exec(a.href.split('#')[0]); if (m && a.href.indexOf(ROOT) === 0 && !C.isReady(m[1])) { a.removeAttribute('href'); a.classList.add('soon'); a.title = 'Coming soon'; } });
   }
 
   /* ---------- chapter header / footer ---------- */
@@ -292,7 +302,7 @@
       (ch.books || []).forEach(function (k) { var b = DATA.BOOKS[k]; if (b) html += '<a target="_blank" href="' + C.bookUrl(k) + '">' + esc(b[0]) + '<small>book on disk</small></a>'; });
       html += '</div></section>';
     }
-    var i = flat.indexOf(ch), pv = flat[i - 1], nx = flat[i + 1];
+    var row_ = flat.filter(function (c) { return C.inCourse(c.part); }), i = row_.indexOf(ch), pv = row_[i - 1], nx = row_[i + 1];
     html += '<div class="pager">' + (pv ? '<a href="' + C.chUrl(pv) + '"><small>← Previous</small>' + C.tag(pv) + ' · ' + esc(pv.title) + '</a>' : '<span style="flex:1"></span>') +
       '<button class="done-btn' + (C.isDone(ch.id) ? ' on' : '') + '">' + (C.isDone(ch.id) ? '✓ Done' : 'Mark done') + '</button>' +
       (nx ? '<a class="next" href="' + C.chUrl(nx) + '"><small>Next →</small>' + C.tag(nx) + ' · ' + esc(nx.title) + '</a>' : '<span style="flex:1"></span>') + '</div>';

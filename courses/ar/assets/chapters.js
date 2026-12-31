@@ -8,46 +8,171 @@ window.COURSE = {
  "tagline": "From a tiny display to a moving eye: k-space, gratings, mirrors, liquid crystals, design and fabrication.",
  "groups": [
   {
-   "title": "1. Foundations",
-   "ask": "What does the eye need, and which physics do I need?",
+   "title": "Course 1 · AR Waveguide Fundamentals",
+   "about": "How AR glasses bring an image to the eye: the eye and the eyebox, light and polarisation, k-space, colour, light engines, combiners and pupil expansion.",
+   "ask": "What does the eye need, where does the image come from, and how does it reach the eye?",
    "parts": [
-    "A"
-   ]
-  },
-  {
-   "title": "2. The display system",
-   "ask": "Where does the image come from, and how good must it be?",
-   "parts": [
+    "A",
     "B",
     "C"
    ]
   },
   {
-   "title": "3. Waveguide types",
-   "ask": "How do mirrors, gratings, liquid crystals and birefringent plates guide the image?",
+   "title": "Course 2 · AR Waveguide Design",
+   "about": "Partial mirrors, diffraction gratings, polarisation volume gratings and holograms, anisotropic plates, then simulation, optimisation, tolerances and a design of your own.",
+   "ask": "How do mirrors, gratings and liquid crystals guide the image, and how do I design and simulate a waveguide?",
    "parts": [
     "D",
     "E",
     "F",
-    "G"
-   ]
-  },
-  {
-   "title": "4. Design and simulation",
-   "ask": "How do I predict and improve the image?",
-   "parts": [
-    "H"
-   ]
-  },
-  {
-   "title": "5. Making, measuring and your own design",
-   "ask": "Can it be made, is it good enough to wear, and can I design one?",
-   "parts": [
-    "I",
-    "J",
+    "G",
+    "H",
     "K"
    ]
+  },
+  {
+   "title": "Course 3 · Fabrication, Measurement and Product",
+   "about": "Mastering, nanoimprint, etching and coating, then metrology, see-through quality, packaging, cost and industry.",
+   "ask": "How is it made, how is it measured, and what makes it a product?",
+   "parts": [
+    "I",
+    "J"
+   ]
   }
+ ],
+ "paths": [
+  [
+   "First overview",
+   "Seven chapters that explain what AR glasses need and why they are hard to make",
+   [
+    "A0",
+    "A1",
+    "A2",
+    "A4",
+    "C1",
+    "C2",
+    "C3"
+   ]
+  ],
+  [
+   "Diffractive waveguide designer",
+   "From k-space to a finished design with surface-relief gratings",
+   [
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E7",
+    "E9",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "K1"
+   ]
+  ],
+  [
+   "Geometric waveguide designer",
+   "Partial mirrors: layout, coating, ghosts",
+   [
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D1",
+    "D2",
+    "D3"
+   ]
+  ],
+  [
+   "PVG and holograms",
+   "Liquid crystals, Bragg gratings and anisotropic plates",
+   [
+    "A3",
+    "A5",
+    "A6",
+    "E1",
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "G1",
+    "G2"
+   ]
+  ],
+  [
+   "Light engine",
+   "Displays, projection optics and what they must deliver",
+   [
+    "A2",
+    "A3",
+    "A4",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+   ]
+  ],
+  [
+   "Image quality and colour",
+   "Uniformity, sharpness, ghosts, colour: predict, measure, repair",
+   [
+    "A2",
+    "A4",
+    "A7",
+    "A9",
+    "C2",
+    "C3",
+    "E9",
+    "H3",
+    "H6",
+    "J1",
+    "J7"
+   ]
+  ],
+  [
+   "Fabrication engineer",
+   "From the master to the bonded part, with tolerances and cost",
+   [
+    "A5",
+    "E1",
+    "I1",
+    "I2",
+    "I3",
+    "I4",
+    "I5",
+    "I6",
+    "J6"
+   ]
+  ],
+  [
+   "Comfort and product",
+   "Two eyes, see-through view, prescription, industry",
+   [
+    "A2",
+    "A8",
+    "C5",
+    "C6",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6"
+   ]
+  ]
  ],
  "parts": [
   {
@@ -67,7 +192,10 @@ window.COURSE = {
      "file": "A1-headsets-comfort.html",
      "title": "From VR to see-through AR",
      "sub": "Everything is an image, video see-through as in Apple Vision Pro, and clear glasses. History from Sutherland to HoloLens and Magic Leap, and what cameras, sensors and computing do.",
-     "mins": 45
+     "mins": 45,
+     "pre": [
+      "A0"
+     ]
     },
     {
      "id": "A2",
@@ -83,12 +211,19 @@ window.COURSE = {
      "id": "A3",
      "file": "A3-reflection-tir-polarisation.html",
      "title": "Reflection, total internal reflection and polarisation",
-     "sub": "Coming soon."
+     "sub": "How light stays in the plate, and what a bounce does to it.",
+     "mins": 45,
+     "pre": [
+      "A0"
+     ]
     },
     {
      "id": "A4",
      "file": "A4-radiometry-colour.html",
      "title": "Lumens and nits: the light budget",
+     "pre": [
+      "A0"
+     ],
      "sub": "Coming soon."
     },
     {
@@ -449,7 +584,8 @@ window.COURSE = {
      "title": "Isotropic, uniaxial and biaxial media",
      "pre": [
       "A3",
-      "A5"
+      "A5",
+      "A6"
      ],
      "sub": "Coming soon."
     },
@@ -501,6 +637,7 @@ window.COURSE = {
      "file": "H4-tolerances.html",
      "title": "Tolerance analysis",
      "pre": [
+      "H2",
       "H3"
      ],
      "sub": "Coming soon."
@@ -522,8 +659,7 @@ window.COURSE = {
      "pre": [
       "H3",
       "E9",
-      "A7",
-      "J7"
+      "A7"
      ],
      "sub": "Coming soon."
     }
@@ -538,6 +674,10 @@ window.COURSE = {
      "id": "I1",
      "file": "I1-scales.html",
      "title": "The scales of an AR waveguide",
+     "pre": [
+      "A5",
+      "E1"
+     ],
      "sub": "Coming soon."
     },
     {
@@ -599,7 +739,9 @@ window.COURSE = {
      "file": "J1-measurement.html",
      "title": "Measuring luminance, uniformity and MTF",
      "pre": [
-      "A4"
+      "A2",
+      "A4",
+      "C3"
      ],
      "sub": "Coming soon."
     },
@@ -608,6 +750,7 @@ window.COURSE = {
      "file": "J2-see-through.html",
      "title": "See-through quality and why it matters",
      "pre": [
+      "A3",
       "A4"
      ],
      "sub": "Coming soon."
@@ -626,12 +769,22 @@ window.COURSE = {
      "id": "J4",
      "file": "J4-prescription-packaging.html",
      "title": "Prescription, lamination and packaging",
+     "pre": [
+      "A2",
+      "A8"
+     ],
      "sub": "Coming soon."
     },
     {
      "id": "J5",
      "file": "J5-industry-roadmap.html",
      "title": "Industry and roadmap",
+     "pre": [
+      "B5",
+      "D1",
+      "F4",
+      "I6"
+     ],
      "sub": "Coming soon."
     },
     {

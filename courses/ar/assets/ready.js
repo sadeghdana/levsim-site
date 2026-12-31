@@ -1,1 +1,0 @@
-window.COURSE_READY = ["A0", "A1", "A2", "A3"];

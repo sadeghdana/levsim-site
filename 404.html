@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEVSIM</title>
+<script>
+// The courses live on their own sites. Old addresses under courses/ are sent there.
+(function () {
+  var m = location.pathname.match(/\/courses\/(ar|photonics)(\/.*)?$/);
+  if (m) location.replace('https://sadeghdana.github.io/' + (m[1] === 'ar' ? 'ar-waveguides-reading' : 'silicon-photonics-reading') + (m[2] || '/') + location.search + location.hash);
+})();
+</script>
+<style>body{background:#0b1430;color:#eef2fb;font:18px sans-serif;padding:40px}a{color:#ffb238}</style>
+</head>
+<body><p>Page not found. <a href="/levsim-site/education.html">Go to Education</a></p></body>
+</html>
